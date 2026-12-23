@@ -1,35 +1,39 @@
+import hashlib
+
 from app.config import Settings
-from app.schemas import ChatRequest, ChatResponse
+from app.schemas import ChatRequest, ChatResponse, MediaMetadata
 
 
-def _build_mock_reply(payload: ChatRequest) -> str:
-    genre_text = f" (género: {payload.genre})" if payload.genre else ""
-    return (
-        f"[mock] Recibido: '{payload.message}'{genre_text}. "
-        f"Prepararé hasta {payload.max_recommendations} recomendaciones."
-    )
+def _compute_input_hash(text: str) -> str:
+    return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
 
 
-def _call_llm_provider(payload: ChatRequest, app_settings: Settings) -> str:
-    # Aquí irá la llamada real al SDK (OpenAI, etc.) usando:
-    # - app_settings.llm_provider
-    # - app_settings.llm_model
-    # - app_settings.llm_api_key
-    # - app_settings.prompt_version
-    raise NotImplementedError(
-        f"Proveedor '{app_settings.llm_provider}' aún no conectado."
-    )
+def _call_llm_provider(payload: ChatRequest, app_settings: Settings) -> ChatResponse:
+    raise NotImplementedError("Proveedor LLM real pendiente de conectar.")
 
 
 def generate_chat_reply(payload: ChatRequest, app_settings: Settings) -> ChatResponse:
-    api_key = app_settings.llm_api_key.strip()
+    input_hash = _compute_input_hash(payload.message)
 
-    if not api_key:
-        reply_text = _build_mock_reply(payload)
-    else:
-        reply_text = _call_llm_provider(payload, app_settings)
+    if not app_settings.llm_api_key:
+        vibe = list(payload.desired_vibe)
+        if payload.genre and payload.genre not in vibe:
+            vibe.append(payload.genre)
 
-    return ChatResponse(
-        reply=reply_text,
-        model=app_settings.llm_model,
-    )
+        metadata = MediaMetadata(
+            intent="recommend",
+            liked_titles=payload.liked_titles,
+            desired_vibe=vibe,
+            recommendations=[],
+            language="unknown",
+            confidence=0.0,
+            source="mock",
+            input_hash=input_hash,
+        )
+        return ChatResponse(
+            reply=f"[mock] Solicitud recibida ({payload.media_type}): {payload.message}",
+            model=app_settings.llm_model,
+            metadata=metadata,
+        )
+
+    return _call_llm_provider(payload=payload, app_settings=app_settings)
