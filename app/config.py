@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     llm_api_key: str | None = None
     llm_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float = 15.0
+    database_url: str | None = None
 
 
 settings = Settings()
