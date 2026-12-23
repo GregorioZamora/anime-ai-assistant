@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from app.config import settings
 from app.schemas import *
+from app.services.chat_service import generate_chat_reply
 
 app = FastAPI(title="anime-ai-assistant", version="0.1.0")
 
@@ -13,10 +14,5 @@ def health_check():
     }
 
 @app.post("/chat", response_model=ChatResponse)
-def chat_endpoint(payload:ChatRequest) -> ChatResponse:
-    genre_text= f"(género: {payload.genre})" if payload.genre else ""
-    reply_text= (f"Recibido: '{payload.message}'{genre_text}."
-    f"Prepararé hasta {payload.max_recommendations} recomendaciones.")
-
-    return ChatResponse(reply=reply_text, model=settings.llm_model,)
-
+def chat_endpoint(payload: ChatRequest) -> ChatResponse:
+    return generate_chat_reply(payload=payload, app_settings=settings)
