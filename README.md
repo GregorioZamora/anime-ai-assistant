@@ -1,44 +1,39 @@
 # anime-ai-assistant
 
-An end-to-end AI engineering project that applies **enterprise AI patterns**—structured outputs, hybrid RAG, stateful agents, LLMOps, and access control—to the anime domain.
+An end-to-end AI engineering project that applies enterprise AI patterns—structured outputs, hybrid RAG, stateful agents, LLMOps, and access control—to the anime and manga domain.
 
-> Status: **In development** (currently setting up Phase 1).
+**Status:** Phase 1 completed; moving into Phase 2 (hybrid search & lore with citations).
 
 ## Project goals
 
 Rather than building a basic LLM wrapper, this repository evolves iteratively to explore how production AI systems are designed, evaluated, and secured:
 
-- Reliable data contracts using structured outputs and strict schema validation.
-- Grounded retrieval with verifiable citations and explicit "I don't know" behavior.
-- Agentic workflows with tool calling and human-in-the-loop approvals.
+- Reliable data contracts using structured outputs and strict schema validation (`anime`, `manga`, and `both`), uniform `[mock]` fallback mode, and SHA-256 `input_hash` tracking.
+- Grounded retrieval with verifiable citations and explicit abstention ("I don't know") when evidence is missing.
+- Preference-aware recommendation ranking across media types and user history with explicit explanations.
+- Agentic workflows with read-only external catalog tools and human-in-the-loop approvals for state changes.
 - Observability, tracing, cost tracking, and automated regression evaluations.
-- Governance and access control (using **episode-based anti-spoiler filtering** as an analogy for enterprise RBAC).
+- Governance and access control (using episode/chapter-based anti-spoiler filtering as an analogy for enterprise RBAC).
 
-## Planned architecture & stack
+## Architecture & stack
 
 - **Backend:** Python, FastAPI, Pydantic, SQLAlchemy
-- **Frontend:** React
+- **Frontend:** React (planned)
 - **Database:** PostgreSQL (`pgvector` planned for Phase 2)
 - **Infrastructure:** Docker / Docker Compose
-- **Testing & Observability:** `pytest`, OpenTelemetry / Langfuse or Arize Phoenix (planned)
+- **Testing & Observability:** `pytest` (offline-capable suite); OpenTelemetry / Langfuse or Arize Phoenix (planned)
 
 ## Roadmap
 
-- [ ] **Phase 1 — Structured API & Auditing**
-  FastAPI microservice extracting structured metadata from anime reviews/synopses with strict Pydantic validation, timeouts, retries, PostgreSQL audit logging, and `pytest` tests.
-- [ ] **Phase 2 — Hybrid RAG with Verifiable Citations**
-  Document ingestion and hybrid search (semantic + lexical) over lore/episode summaries, returning exact citations and refusing to answer when evidence is missing.
-- [ ] **Phase 3 — Agent & Human-in-the-Loop**
-  Stateful agent capable of querying lore and external anime data (read-only) and proposing watchlist updates (write actions) that require explicit user approval in the UI.
-- [ ] **Phase 4 — Evaluation & Observability (LLMOps)**
-  Tracing (latency, tokens, cost), prompt versioning, and a golden dataset to measure regressions across prompt/model changes.
-- [ ] **Phase 5 — Governance & Spoiler-Safe RBAC**
-  Backend metadata filtering based on user episode progress to prevent information leakage (spoilers), basic PII/prompt-injection guardrails, and technical documentation (`ARCHITECTURE.md` / `MODEL_CARD.md`).
+- **Phase 1 — Base HTTP, Schemas & Reliability (Completed):** `POST /chat` with `ChatRequest`/`ChatResponse` and `MediaMetadata` (`anime`/`manga`/`both`), uniform `[mock]` mode, SHA-256 `input_hash`, timeouts and exponential backoff retries (`llm_max_retries`, `llm_retry_backoff_seconds`), PostgreSQL audit logging (`PostgresAuditRepository` with `NoOpAuditRepository` fallback), explicit `504`/`502` HTTP error mapping, and offline `pytest` coverage.
+- **Phase 2 — Hybrid Search & Lore with Citations (Next):** Ingestion of synopses, entries, and lore (ES/EN), hybrid retrieval (lexical + semantic), grounded answers with citations, and abstention when evidence is insufficient.
+- **Phase 3 — Recommendation Engine by Medium & Taste:** History cross-referencing (`liked_titles`, `media_type`, `desired_vibe`), duplicate and wrong-medium penalties, and explainable ranking with reasons.
+- **Phase 4 — Agents & Human-in-the-Loop Tools:** Read-only external catalog queries and watchlist/tracking change proposals requiring explicit user confirmation.
+- **Phase 5 — Evaluation, Guardrails & Spoiler Control:** Regression suite (ES/EN, medium accuracy, groundedness), latency/cost guardrails, and episode/chapter anti-spoiler filtering (plus `ARCHITECTURE.md` / `MODEL_CARD.md`).
 
 ## Setup
 
-*Coming soon once Phase 1 scaffolding (`docker-compose.yml`, API, and tests) is added.*
+Run the offline test suite:
 
-## License
-
-MIT (or update according to your preference).
+```bash
+python -m pytest -v
