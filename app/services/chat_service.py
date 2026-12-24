@@ -12,6 +12,9 @@ from app.config import Settings
 from app.repositories.audit_repository import AuditRecord, AuditRepository
 from app.schemas import ChatRequest, ChatResponse, MediaMetadata, MediaRecommendation
 from app.services.catalog_agent import run_catalog_reader
+import time
+
+RETRYABLE_HTTP_CODES = {408, 429, 500, 502, 503, 504}
 
 LlmCaller = Callable[[ChatRequest, Settings, str], dict[str, Any]]
 
@@ -78,10 +81,28 @@ def _build_metadata_from_llm(
     )
 
 
+def _post_openai_json(
+    url: str,
+    headers: dict[str, str],
+    body: dict[str, Any],
+    timeout_s: float,
+) -> dict[str, Any]:
+    req = urllib.request.Request(
+        url=url,
+        data=json.dumps(body).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def _default_openai_caller(
     payload: ChatRequest,
     app_settings: Settings,
     input_hash: str,
+    *,
+    post_json: Callable[[str, dict[str, str], dict[str, Any], float], dict[str, Any]] = _post_openai_json,
 ) -> dict[str, Any]:
     body = {
         "model": app_settings.llm_model,
@@ -114,29 +135,45 @@ def _default_openai_caller(
         ],
     }
 
-    req = urllib.request.Request(
-        url="https://api.openai.com/v1/chat/completions",
-        data=json.dumps(body).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {app_settings.llm_api_key}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
+    headers = {
+        "Authorization": f"Bearer {app_settings.llm_api_key}",
+        "Content-Type": "application/json",
+    }
+    url = "https://api.openai.com/v1/chat/completions"
+    timeout_s = float(getattr(app_settings, "llm_timeout_seconds", 20))
+    max_retries = int(getattr(app_settings, "llm_max_retries", 2))
+    backoff_base_s = float(getattr(app_settings, "llm_retry_backoff_seconds", 0.5))
 
-    timeout_s = getattr(app_settings, "llm_timeout_seconds", 20)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except TimeoutError as exc:
-        raise TimeoutError("Timeout llamando al proveedor LLM") from exc
-    except urllib.error.URLError as exc:
-        if isinstance(exc.reason, TimeoutError):
-            raise TimeoutError("Timeout de red llamando al proveedor LLM") from exc
-        raise RuntimeError(f"Error de red con el proveedor LLM: {exc.reason}") from exc
+    last_timeout: TimeoutError | None = None
 
-    content = data["choices"][0]["message"]["content"]
-    return json.loads(content)
+    for attempt in range(max_retries + 1):
+        try:
+            data = post_json(url, headers, body, timeout_s)
+            content = data["choices"][0]["message"]["content"]
+            return json.loads(content)
+        except TimeoutError as exc:
+            last_timeout = exc
+            if attempt == max_retries:
+                raise TimeoutError("Timeout llamando al proveedor LLM") from exc
+        except urllib.error.HTTPError as exc:
+            if exc.code not in RETRYABLE_HTTP_CODES or attempt == max_retries:
+                raise RuntimeError(
+                    f"Error HTTP del proveedor LLM ({exc.code}): {exc.reason}"
+                ) from exc
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, TimeoutError):
+                last_timeout = TimeoutError("Timeout de red llamando al proveedor LLM")
+                if attempt == max_retries:
+                    raise last_timeout from exc
+            elif attempt == max_retries:
+                raise RuntimeError(
+                    f"Error de red con el proveedor LLM: {exc.reason}"
+                ) from exc
+
+        sleep_s = backoff_base_s * (2**attempt)
+        time.sleep(sleep_s)
+
+    raise last_timeout or RuntimeError("Error inesperado llamando al proveedor LLM")
 
 
 def _call_llm_provider(

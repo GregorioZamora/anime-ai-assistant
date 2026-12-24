@@ -3,7 +3,11 @@ import pytest
 from app.config import Settings
 from app.schemas import ChatRequest
 from app.services.chat_service import generate_chat_reply
-
+import io
+import urllib.error
+import urllib.request
+from app.services import chat_service
+import json
 
 def _make_settings(api_key: str | None = None, model: str = "test-model") -> Settings:
     return Settings(llm_api_key=api_key, llm_model=model, _env_file=None)
@@ -79,3 +83,46 @@ def test_raises_when_api_key_present_and_provider_fails() -> None:
             app_settings=app_settings,
             llm_caller=fake_bad_caller,
         )
+
+def test_default_openai_caller_retries_transient_503_and_succeeds(monkeypatch) -> None:
+
+    calls = {"count": 0}
+    payload = ChatRequest(message="Recomiéndame un anime")
+    settings = _make_settings(api_key="fake-key")
+    settings.llm_max_retries = 2
+    settings.llm_retry_backoff_seconds = 0.1
+
+    sleeps: list[float] = []
+    monkeypatch.setattr(chat_service.time, "sleep", lambda s: sleeps.append(s))
+
+    def fake_urlopen(req, timeout=20):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise urllib.error.HTTPError(
+                req.full_url, 503, "Service Unavailable", {}, io.BytesIO(b"")
+            )
+        body = json.dumps(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "reply": "Prueba Steins;Gate.",
+                                    "metadata": {"intent": "recommend", "recommendations": []},
+                                }
+                            )
+                        }
+                    }
+                ]
+            }
+        ).encode("utf-8")
+        return io.BytesIO(body)
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    result = chat_service._default_openai_caller(payload, settings, "hash-1")
+
+    assert calls["count"] == 2
+    assert sleeps == [0.1]
+    assert result["reply"] == "Prueba Steins;Gate."

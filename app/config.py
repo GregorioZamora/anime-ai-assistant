@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-4o-mini"
     llm_timeout_seconds: float = 15.0
     database_url: str | None = None
+    llm_max_retries: int = 2
+    llm_retry_backoff_seconds: float = 0.5
 
 
 settings = Settings()

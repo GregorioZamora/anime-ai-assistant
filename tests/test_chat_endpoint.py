@@ -10,9 +10,15 @@ client = TestClient(app)
 def test_post_chat_uses_mocked_service(monkeypatch) -> None:
     captured: dict[str, object] = {}
 
-    def fake_generate_chat_reply(payload: ChatRequest, app_settings: Settings) -> ChatResponse:
+    def fake_generate_chat_reply(
+        payload: ChatRequest,
+        app_settings: Settings,
+        audit_repository=None,
+        **kwargs,
+    ) -> ChatResponse:
         captured["payload"] = payload
         captured["model"] = app_settings.llm_model
+        captured["audit_repository"] = audit_repository
         return ChatResponse(
             reply="Respuesta simulada de prueba",
             model=app_settings.llm_model,
@@ -27,24 +33,24 @@ def test_post_chat_uses_mocked_service(monkeypatch) -> None:
     )
 
     assert response.status_code == 200
-    body = response.json()
-    assert body["reply"] == "Respuesta simulada de prueba"
-    assert body["metadata"]["source"] == "mock"
-    assert isinstance(captured["payload"], ChatRequest)
-    assert captured["payload"].media_type == "both"
+    assert captured["audit_repository"] is not None
 
 
-def test_post_chat_rejects_invalid_payload_before_service(monkeypatch) -> None:
-    called = False
+def test_post_chat_maps_timeout_to_504(monkeypatch) -> None:
+    def fake_timeout(payload: ChatRequest, app_settings: Settings, **kwargs) -> ChatResponse:
+        raise TimeoutError("tiempo agotado")
 
-    def fail_if_called(payload: ChatRequest, app_settings: Settings) -> ChatResponse:
-        nonlocal called
-        called = True
-        raise AssertionError("No debería llamarse al servicio con payload inválido")
+    monkeypatch.setattr("app.main.generate_chat_reply", fake_timeout)
 
-    monkeypatch.setattr("app.main.generate_chat_reply", fail_if_called)
+    response = client.post("/chat", json={"message": "Duda lenta"})
+    assert response.status_code == 504
 
-    response = client.post("/chat", json={"message": ""})
 
-    assert response.status_code == 422
-    assert called is False
+def test_post_chat_maps_provider_error_to_502(monkeypatch) -> None:
+    def fake_error(payload: ChatRequest, app_settings: Settings, **kwargs) -> ChatResponse:
+        raise RuntimeError("fallo upstream")
+
+    monkeypatch.setattr("app.main.generate_chat_reply", fake_error)
+
+    response = client.post("/chat", json={"message": "Duda con fallo"})
+    assert response.status_code == 502

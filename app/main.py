@@ -1,10 +1,20 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from app.config import settings
+from app.repositories.audit_repository import (
+    NoOpAuditRepository,
+    PostgresAuditRepository,
+)
 from app.schemas import ChatRequest, ChatResponse
 from app.services.chat_service import generate_chat_reply
 
 app = FastAPI(title="Anime & Manga AI Assistant")
+
+_audit_repository = (
+    PostgresAuditRepository(settings.database_url)
+    if settings.database_url
+    else NoOpAuditRepository()
+)
 
 
 @app.get("/health")
@@ -14,4 +24,19 @@ def health_check() -> dict[str, str]:
 
 @app.post("/chat", response_model=ChatResponse)
 def chat_endpoint(payload: ChatRequest) -> ChatResponse:
-    return generate_chat_reply(payload=payload, app_settings=settings)
+    try:
+        return generate_chat_reply(
+            payload=payload,
+            app_settings=settings,
+            audit_repository=_audit_repository,
+        )
+    except TimeoutError as exc:
+        raise HTTPException(
+            status_code=504,
+            detail="El proveedor LLM ha superado el tiempo de espera.",
+        ) from exc
+    except (RuntimeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Error del proveedor LLM: {exc}",
+        ) from exc
