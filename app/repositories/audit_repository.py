@@ -2,6 +2,8 @@ from dataclasses import dataclass
 import logging
 from typing import Literal, Protocol
 
+import psycopg
+
 logger = logging.getLogger(__name__)
 
 AuditStatus = Literal["ok", "error", "timeout"]
@@ -19,7 +21,6 @@ class AuditRecord:
     tool_used: str | None = None
     error_code: str | None = None
     error_message: str | None = None
-    tool_used: str | None = None
 
 
 class AuditRepository(Protocol):
@@ -32,18 +33,22 @@ class NoOpAuditRepository:
 
 
 class PostgresAuditRepository:
-    def __init__(self, database_url: str, *, include_tool_column: bool = False) -> None:
+    def __init__(self, database_url: str, *, include_tool_column: bool = True) -> None:
         self.database_url = database_url
         self.include_tool_column = include_tool_column
         self.recent_tool_events: list[tuple[str, str | None]] = []
 
     def record(self, audit_record: AuditRecord) -> None:
-        if audit_record.tool_used:
-            self.recent_tool_events.append((audit_record.input_hash, audit_record.tool_used))
+        tool_used = (audit_record.tool_used or "").strip()[:64] or None
+        error_code = (audit_record.error_code or "").strip()[:64] or None
+        error_message = (audit_record.error_message or "").strip()[:255] or None
+
+        if tool_used:
+            self.recent_tool_events.append((audit_record.input_hash, tool_used))
             logger.info(
                 "audit_tool_used input_hash=%s tool_used=%s status=%s",
                 audit_record.input_hash,
-                audit_record.tool_used,
+                tool_used,
                 audit_record.status,
             )
 
@@ -54,7 +59,35 @@ class PostgresAuditRepository:
                         cur.execute(
                             """
                             INSERT INTO chat_audit_logs (
-                                input_hash, media_type, source, status, latency_ms, tool_used
+                                input_hash,
+                                media_type,
+                                source,
+                                model,
+                                status,
+                                latency_ms,
+                                tool_used,
+                                error_code,
+                                error_message
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                            """,
+                            (
+                                audit_record.input_hash,
+                                audit_record.media_type,
+                                audit_record.source,
+                                audit_record.model[:100],
+                                audit_record.status,
+                                max(0, audit_record.latency_ms),
+                                tool_used,
+                                error_code,
+                                error_message,
+                            ),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            INSERT INTO chat_audit_logs (
+                                input_hash, media_type, source, model, status, latency_ms
                             )
                             VALUES (%s, %s, %s, %s, %s, %s)
                             """,
@@ -62,25 +95,9 @@ class PostgresAuditRepository:
                                 audit_record.input_hash,
                                 audit_record.media_type,
                                 audit_record.source,
+                                audit_record.model[:100],
                                 audit_record.status,
-                                audit_record.latency_ms,
-                                audit_record.tool_used,
-                            ),
-                        )
-                    else:
-                        cur.execute(
-                            """
-                            INSERT INTO chat_audit_logs (
-                                input_hash, media_type, source, status, latency_ms
-                            )
-                            VALUES (%s, %s, %s, %s, %s)
-                            """,
-                            (
-                                audit_record.input_hash,
-                                audit_record.media_type,
-                                audit_record.source,
-                                audit_record.status,
-                                audit_record.latency_ms,
+                                max(0, audit_record.latency_ms),
                             ),
                         )
         except Exception:
