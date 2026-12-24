@@ -1,0 +1,38 @@
+[
+  {
+    "id": "frieren-sousou",
+    "title_es": "Frieren: Más allá del final del viaje",
+    "title_en": "Frieren: Beyond Journey's End",
+    "media_type": "both",
+    "genres": ["fantasy", "adventure", "drama"],
+    "vibe": ["melancholic", "reflective", "slow-burn"],
+    "synopsis_es": "Una elfa maga reflexiona sobre el tiempo y los vínculos tras derrotar al Rey Demonio.",
+    "lore_notes": {
+      "magic_system": "La magia se basa en la imaginación y el control de maná; los hechizos antiguos se adaptan."
+    }
+  },
+  {
+    "id": "monster-urasawa",
+    "title_es": "Monster",
+    "title_en": "Monster",
+    "media_type": "both",
+    "genres": ["thriller", "mystery", "psychological"],
+    "vibe": ["tense", "mature", "grounded"],
+    "synopsis_es": "Un neurocirujano persigue a un antiguo paciente convertido en asesino por toda Europa.",
+    "lore_notes": {
+      "setting": "Alemania y Europa Central tras la Guerra Fría, con enfoque realista sin poderes."
+    }
+  },
+  {
+    "id": "vinland-saga",
+    "title_es": "Vinland Saga",
+    "title_en": "Vinland Saga",
+    "media_type": "both",
+    "genres": ["historical", "action", "drama"],
+    "vibe": ["redemptive", "epic", "gritty"],
+    "synopsis_es": "La evolución de un joven marcado por la venganza hacia una búsqueda de paz.",
+    "lore_notes": {
+      "themes": "Contraste entre la cultura vikinga de incursiones y el ideal de una tierra sin guerras."
+    }
+  }
+]

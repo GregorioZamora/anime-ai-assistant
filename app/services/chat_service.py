@@ -1,9 +1,12 @@
+from __future__ import annotations
+
 import hashlib
-import time
+from time import perf_counter
 
 from app.config import Settings
-from app.repositories.audit_repository import AuditRecord, AuditRepository, NoOpAuditRepository
-from app.schemas import ChatRequest, ChatResponse, MediaMetadata
+from app.repositories.audit_repository import AuditRecord, AuditRepository
+from app.schemas import ChatRequest, ChatResponse, MediaMetadata, MediaRecommendation
+from app.services.catalog_agent import run_catalog_reader
 
 
 def _compute_input_hash(text: str) -> str:
@@ -11,70 +14,100 @@ def _compute_input_hash(text: str) -> str:
 
 
 def _call_llm_provider(payload: ChatRequest, app_settings: Settings) -> ChatResponse:
-    raise NotImplementedError("Proveedor LLM real pendiente de conectar.")
+    raise NotImplementedError(
+        f"Proveedor LLM real pendiente de conectar ({app_settings.llm_model})."
+    )
 
 
 def generate_chat_reply(
     payload: ChatRequest,
-    app_settings: Settings,
+    app_settings: Settings | None = None,
     audit_repository: AuditRepository | None = None,
 ) -> ChatResponse:
-    repo = audit_repository or NoOpAuditRepository()
+    settings = app_settings if app_settings is not None else Settings()
     input_hash = _compute_input_hash(payload.message)
-    start = time.perf_counter()
+    started_at = perf_counter()
 
-    source: str = "mock" if not app_settings.llm_api_key else "llm"
-    status: str = "error"
+    source = "mock"
+    model = settings.llm_model or "mock"
+    status = "error"
+    tool_used: str | None = None
     error_code: str | None = None
     error_message: str | None = None
 
     try:
-        if not app_settings.llm_api_key:
-            vibe = list(payload.desired_vibe)
-            if payload.genre and payload.genre not in vibe:
-                vibe.append(payload.genre)
+        if settings.llm_api_key:
+            source = "llm"
+            model = settings.llm_model or "llm"
+            return _call_llm_provider(payload, settings)
 
-            metadata = MediaMetadata(
-                intent="recommend",
-                liked_titles=payload.liked_titles,
-                desired_vibe=vibe,
-                recommendations=[],
-                language="unknown",
-                confidence=0.0,
-                source="mock",
-                input_hash=input_hash,
+        limit = payload.max_recommendations or 3
+        agent_result = run_catalog_reader(
+            query=payload.message,
+            media_type=payload.media_type,
+            limit=limit,
+        )
+        tool_used = agent_result.tool_used
+
+        titles = (
+            ", ".join(item["title_es"] for item in agent_result.items)
+            or "sin coincidencias en catálogo"
+        )
+        reply = f"[mock] ({payload.media_type} | {tool_used}) Recomendaciones: {titles}"
+
+        recommendations = []
+        for item in agent_result.items:
+            raw_type = item.get("media_type")
+            if raw_type in ("anime", "manga"):
+                item_media_type = raw_type
+            elif payload.media_type in ("anime", "manga"):
+                item_media_type = payload.media_type
+            else:
+                item_media_type = "anime"
+
+            recommendations.append(
+                MediaRecommendation(
+                    title=item["title_es"],
+                    media_type=item_media_type,
+                    reason=item.get("synopsis_es", "Coincidencia del catálogo local"),
+                )
             )
-            response = ChatResponse(
-                reply=f"[mock] Solicitud recibida ({payload.media_type}): {payload.message}",
-                model=app_settings.llm_model,
-                metadata=metadata,
-            )
-        else:
-            response = _call_llm_provider(payload=payload, app_settings=app_settings)
+
+        metadata = MediaMetadata(
+            intent="unknown",
+            liked_titles=list(payload.liked_titles),
+            desired_vibe=list(payload.desired_vibe),
+            recommendations=recommendations,
+            language="unknown",
+            confidence=0.0,
+            source=source,
+            input_hash=input_hash,
+        )
 
         status = "ok"
-        return response
-    except TimeoutError as exc:
-        status = "timeout"
-        error_code = "TIMEOUT"
-        error_message = str(exc)
-        raise
+        return ChatResponse(
+            reply=reply,
+            model=model,
+            metadata=metadata,
+        )
     except Exception as exc:
         status = "error"
         error_code = type(exc).__name__
         error_message = str(exc)
         raise
     finally:
-        latency_ms = int((time.perf_counter() - start) * 1000)
-        repo.record(
-            AuditRecord(
-                input_hash=input_hash,
-                media_type=payload.media_type,
-                source=source,  # type: ignore[arg-type]
-                model=app_settings.llm_model,
-                status=status,  # type: ignore[arg-type]
-                latency_ms=latency_ms,
-                error_code=error_code,
-                error_message=error_message,
+        if audit_repository is not None:
+            latency_ms = int((perf_counter() - started_at) * 1000)
+            audit_repository.record(
+                AuditRecord(
+                    input_hash=input_hash,
+                    media_type=payload.media_type,
+                    source=source,
+                    model=model,
+                    status=status,
+                    latency_ms=latency_ms,
+                    tool_used=tool_used,
+                    error_code=error_code,
+                    error_message=error_message,
+                )
             )
-        )

@@ -19,6 +19,7 @@ class AuditRecord:
     tool_used: str | None = None
     error_code: str | None = None
     error_message: str | None = None
+    tool_used: str | None = None
 
 
 class AuditRepository(Protocol):
@@ -31,42 +32,56 @@ class NoOpAuditRepository:
 
 
 class PostgresAuditRepository:
-    def __init__(self, database_url: str) -> None:
-        self._database_url = database_url
+    def __init__(self, database_url: str, *, include_tool_column: bool = False) -> None:
+        self.database_url = database_url
+        self.include_tool_column = include_tool_column
+        self.recent_tool_events: list[tuple[str, str | None]] = []
 
-    def record(self, entry: AuditRecord) -> None:
-        safe_error = (entry.error_message or "")[:255] or None
-        sql = """
-            INSERT INTO chat_audit_logs (
-                input_hash,
-                media_type,
-                source,
-                model,
-                status,
-                latency_ms,
-                tool_used,
-                error_code,
-                error_message
+    def record(self, audit_record: AuditRecord) -> None:
+        if audit_record.tool_used:
+            self.recent_tool_events.append((audit_record.input_hash, audit_record.tool_used))
+            logger.info(
+                "audit_tool_used input_hash=%s tool_used=%s status=%s",
+                audit_record.input_hash,
+                audit_record.tool_used,
+                audit_record.status,
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-        """
-        params = (
-            entry.input_hash,
-            entry.media_type,
-            entry.source,
-            entry.model,
-            entry.status,
-            max(0, entry.latency_ms),
-            entry.tool_used,
-            entry.error_code,
-            safe_error,
-        )
-        try:
-            import psycopg
 
-            with psycopg.connect(self._database_url) as conn:
+        try:
+            with psycopg.connect(self.database_url) as conn:
                 with conn.cursor() as cur:
-                    cur.execute(sql, params)
-                conn.commit()
-        except Exception as exc:
-            logger.warning("No se pudo guardar el registro de auditoría en PostgreSQL: %s", exc)
+                    if self.include_tool_column:
+                        cur.execute(
+                            """
+                            INSERT INTO chat_audit_logs (
+                                input_hash, media_type, source, status, latency_ms, tool_used
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                            """,
+                            (
+                                audit_record.input_hash,
+                                audit_record.media_type,
+                                audit_record.source,
+                                audit_record.status,
+                                audit_record.latency_ms,
+                                audit_record.tool_used,
+                            ),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            INSERT INTO chat_audit_logs (
+                                input_hash, media_type, source, status, latency_ms
+                            )
+                            VALUES (%s, %s, %s, %s, %s)
+                            """,
+                            (
+                                audit_record.input_hash,
+                                audit_record.media_type,
+                                audit_record.source,
+                                audit_record.status,
+                                audit_record.latency_ms,
+                            ),
+                        )
+        except Exception:
+            logger.exception("Failed to write audit record to PostgreSQL")
