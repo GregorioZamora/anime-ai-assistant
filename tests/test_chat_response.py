@@ -30,9 +30,52 @@ def test_mock_reply_when_no_api_key() -> None:
     assert len(result.metadata.input_hash) == 64
 
 
-def test_raises_when_api_key_present_but_provider_not_wired() -> None:
+def test_llm_reply_when_api_key_present_with_fake_caller() -> None:
     payload = ChatRequest(message="Recomiéndame un anime")
     app_settings = _make_settings(api_key="fake-key")
 
-    with pytest.raises(NotImplementedError):
-        generate_chat_reply(payload=payload, app_settings=app_settings)
+    def fake_ok_caller(req: ChatRequest, s: Settings, input_hash: str) -> dict:
+        return {
+            "reply": "Te recomiendo Frieren.",
+            "metadata": {
+                "intent": "recommend",
+                "language": "es",
+                "confidence": 0.9,
+                "recommendations": [
+                    {
+                        "title": "Frieren",
+                        "media_type": "anime",
+                        "reason": "Fantasía reflexiva de altísima calidad.",
+                        "matched_themes": ["fantasía", "aventura"],
+                    }
+                ],
+            },
+        }
+
+    response = generate_chat_reply(
+        payload=payload,
+        app_settings=app_settings,
+        llm_caller=fake_ok_caller,
+    )
+
+    assert response.reply == "Te recomiendo Frieren."
+    assert response.model == app_settings.llm_model
+    assert response.metadata is not None
+    assert response.metadata.source == "llm"
+    assert len(response.metadata.recommendations) == 1
+    assert response.metadata.recommendations[0].title == "Frieren"
+
+
+def test_raises_when_api_key_present_and_provider_fails() -> None:
+    payload = ChatRequest(message="Recomiéndame un anime")
+    app_settings = _make_settings(api_key="fake-key")
+
+    def fake_bad_caller(req: ChatRequest, s: Settings, input_hash: str) -> dict:
+        return {"metadata": {}}  # falta 'reply'
+
+    with pytest.raises(ValueError, match="reply"):
+        generate_chat_reply(
+            payload=payload,
+            app_settings=app_settings,
+            llm_caller=fake_bad_caller,
+        )

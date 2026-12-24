@@ -35,12 +35,42 @@ def test_audit_records_error_when_provider_raises() -> None:
     settings = Settings(llm_api_key="fake-key", llm_model="test-model", _env_file=None)
     payload = ChatRequest(message="Duda de lore")
 
-    with pytest.raises(NotImplementedError):
-        generate_chat_reply(payload=payload, app_settings=settings, audit_repository=repo)
+    def fake_failing_caller(req: ChatRequest, s: Settings, input_hash: str) -> dict:
+        raise RuntimeError("boom")
+
+    with pytest.raises(RuntimeError, match="boom"):
+        generate_chat_reply(
+            payload=payload,
+            app_settings=settings,
+            audit_repository=repo,
+            llm_caller=fake_failing_caller,
+        )
 
     assert len(repo.records) == 1
     assert repo.records[0].status == "error"
-    assert repo.records[0].error_code == "NotImplementedError"
+    assert repo.records[0].error_code == "RuntimeError"
+    assert repo.records[0].source == "llm"
+
+
+def test_audit_records_timeout_when_provider_times_out() -> None:
+    repo = FakeAuditRepository()
+    settings = Settings(llm_api_key="fake-key", llm_model="test-model", _env_file=None)
+    payload = ChatRequest(message="Duda lenta")
+
+    def fake_timeout_caller(req: ChatRequest, s: Settings, input_hash: str) -> dict:
+        raise TimeoutError("timeout simulado")
+
+    with pytest.raises(TimeoutError):
+        generate_chat_reply(
+            payload=payload,
+            app_settings=settings,
+            audit_repository=repo,
+            llm_caller=fake_timeout_caller,
+        )
+
+    assert len(repo.records) == 1
+    assert repo.records[0].status == "timeout"
+    assert repo.records[0].error_code == "TimeoutError"
 
 
 def test_noop_repository_accepts_record() -> None:
