@@ -34,7 +34,9 @@ class NoOpAuditRepository:
 
 class PostgresAuditRepository:
     def __init__(self, database_url: str, *, include_tool_column: bool = True) -> None:
-        self.database_url = database_url
+        self.database_url = database_url.replace(
+            "postgresql+psycopg://", "postgresql://", 1
+        )
         self.include_tool_column = include_tool_column
         self.recent_tool_events: list[tuple[str, str | None]] = []
 
@@ -53,7 +55,7 @@ class PostgresAuditRepository:
             )
 
         try:
-            with psycopg.connect(self.database_url) as conn:
+            with psycopg.connect(self.database_url, connect_timeout=3) as conn:
                 with conn.cursor() as cur:
                     if self.include_tool_column:
                         cur.execute(

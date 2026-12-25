@@ -1,10 +1,26 @@
 import json
+import re
+import unicodedata
 from pathlib import Path
 from typing import Any, Literal
 
 MediaFilter = Literal["anime", "manga", "both"]
 
 DEFAULT_CATALOG_PATH = Path(__file__).resolve().parents[2] / "data" / "media_catalog.json"
+
+
+STOPWORDS = frozenset(
+    "a al algo como con de del el en es la las lo los me mi muy o para pero por "
+    "que quiero se sin su un una y an and for i in is it me my of on or some "
+    "something the to want with".split()
+)
+
+
+def _tokenize(text: str) -> set[str]:
+    """Palabras en minúsculas, sin tildes, puntuación ni palabras vacías."""
+    normalized = unicodedata.normalize("NFKD", text.lower())
+    plain = "".join(c for c in normalized if not unicodedata.combining(c))
+    return set(re.findall(r"\w+", plain)) - STOPWORDS
 
 
 def load_catalog(path: Path = DEFAULT_CATALOG_PATH) -> list[dict[str, Any]]:
@@ -26,7 +42,7 @@ def search_catalog(
     limit: int = 3,
     catalog_path: Path = DEFAULT_CATALOG_PATH,
 ) -> list[dict[str, Any]]:
-    terms = [t.strip().lower() for t in query.split() if t.strip()]
+    terms = _tokenize(query)
     entries = load_catalog(catalog_path)
     scored: list[tuple[int, dict[str, Any]]] = []
 
@@ -42,10 +58,10 @@ def search_catalog(
                 " ".join(item.get("genres", [])),
                 " ".join(item.get("vibe", [])),
             ]
-        ).lower()
+        )
 
-        score = sum(1 for term in terms if term in haystack)
-        if not terms or score > 0:
+        score = len(terms & _tokenize(haystack))
+        if not query.strip() or score > 0:
             scored.append((score, item))
 
     scored.sort(key=lambda pair: pair[0], reverse=True)

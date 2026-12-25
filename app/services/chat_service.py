@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
+import math
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -31,12 +33,26 @@ def _normalize_media_type(value: Any, fallback: str) -> str:
     return "anime"
 
 
+def _normalize_confidence(value: Any) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    if not math.isfinite(number):
+        return 0.0
+    return min(max(number, 0.0), 1.0)
+
+
+def _as_list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else []
+
+
 def _build_metadata_from_llm(
     raw_meta: dict[str, Any],
     payload: ChatRequest,
     input_hash: str,
 ) -> MediaMetadata:
-    raw_recs = raw_meta.get("recommendations") or []
+    raw_recs = _as_list(raw_meta.get("recommendations"))
     recommendations: list[MediaRecommendation] = []
     for item in raw_recs[: payload.max_recommendations]:
         if not isinstance(item, dict):
@@ -47,7 +63,7 @@ def _build_metadata_from_llm(
             continue
         themes = [
             str(t).strip()
-            for t in (item.get("matched_themes") or [])
+            for t in _as_list(item.get("matched_themes"))
             if str(t).strip()
         ][:5]
         recommendations.append(
@@ -75,7 +91,7 @@ def _build_metadata_from_llm(
             if raw_meta.get("language") in ("es", "en", "mixed", "unknown")
             else "unknown"
         ),
-        confidence=float(raw_meta.get("confidence", 0.7)),
+        confidence=_normalize_confidence(raw_meta.get("confidence", 0.7)),
         source="llm",
         input_hash=input_hash,
     )
@@ -149,8 +165,11 @@ def _default_openai_caller(
     for attempt in range(max_retries + 1):
         try:
             data = post_json(url, headers, body, timeout_s)
-            content = data["choices"][0]["message"]["content"]
-            return json.loads(content)
+            try:
+                content = data["choices"][0]["message"]["content"]
+                return json.loads(content)
+            except (KeyError, IndexError, TypeError) as exc:
+                raise ValueError("Respuesta del proveedor LLM con formato inesperado") from exc
         except TimeoutError as exc:
             last_timeout = exc
             if attempt == max_retries:
@@ -170,6 +189,11 @@ def _default_openai_caller(
                     f"Error de red con el proveedor LLM: {exc.reason}"
                 ) from exc
 
+        except (OSError, http.client.HTTPException) as exc:
+            # Conexión cortada a mitad de la respuesta
+            if attempt == max_retries:
+                raise RuntimeError(f"Error de red con el proveedor LLM: {exc}") from exc
+
         sleep_s = backoff_base_s * (2**attempt)
         time.sleep(sleep_s)
 
@@ -183,6 +207,8 @@ def _call_llm_provider(
     llm_caller: LlmCaller = _default_openai_caller,
 ) -> ChatResponse:
     raw = llm_caller(payload, app_settings, input_hash)
+    if not isinstance(raw, dict):
+        raise ValueError("La respuesta del LLM no es un objeto JSON")
     reply = str(raw.get("reply") or "").strip()
     if not reply:
         raise ValueError("La respuesta del LLM no incluye 'reply' válido")

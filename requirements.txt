@@ -2,9 +2,7 @@ fastapi #servidor web+-
 uvicorn
 pydantic
 pydantic-settings
-sqlalchemy
 psycopg[binary]
-tenacity #Reintentar una llamada caida
 pytest
 httpx
 

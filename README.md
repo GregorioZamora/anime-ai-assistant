@@ -17,10 +17,10 @@ Rather than building a basic LLM wrapper, this repository evolves iteratively to
 
 ## Architecture & stack
 
-- **Backend:** Python, FastAPI, Pydantic, SQLAlchemy
+- **Backend:** Python, FastAPI, Pydantic, psycopg
 - **Frontend:** React (planned)
 - **Database:** PostgreSQL (`pgvector` planned for Phase 2)
-- **Infrastructure:** Docker / Docker Compose
+- **Infrastructure:** Docker / Docker Compose (planned)
 - **Testing & Observability:** `pytest` (offline-capable suite); OpenTelemetry / Langfuse or Arize Phoenix (planned)
 
 ## Roadmap
@@ -33,7 +33,29 @@ Rather than building a basic LLM wrapper, this repository evolves iteratively to
 
 ## Setup
 
+Install dependencies and configure the environment:
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Optional audit logging (PostgreSQL 13+):
+
+```bash
+createdb anime_ai
+psql -d anime_ai -f db/migrations/001_chat_audit_logs.sql
+psql -d anime_ai -f db/migrations/002_add_tool_used.sql
+```
+
+Start the API:
+
+```bash
+uvicorn app.main:app --reload
+```
+
 Run the offline test suite:
 
 ```bash
 python -m pytest -v
+```
