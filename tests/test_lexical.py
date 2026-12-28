@@ -22,3 +22,11 @@ def test_no_match_returns_empty() -> None:
 
 def test_limit() -> None:
     assert len(lexical_search("Frieren", CHUNKS, limit=1)) == 1
+
+
+def test_matches_plural_and_gender() -> None:
+    assert lexical_search("vikingos", CHUNKS) == ["vinland-saga:lore:themes"]
+
+
+def test_question_words_do_not_count() -> None:
+    assert lexical_search("¿Quién?", CHUNKS) == []
