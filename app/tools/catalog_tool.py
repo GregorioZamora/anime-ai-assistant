@@ -27,6 +27,12 @@ def load_catalog(path: Path = DEFAULT_CATALOG_PATH) -> list[dict[str, Any]]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw, list):
         raise ValueError("El catálogo debe ser una lista JSON.")
+
+    extra = path.with_name("media_catalog_extra.json")
+    if path == DEFAULT_CATALOG_PATH and extra.exists():
+        # Las obras importadas cuentan cuando ya tienen resumen
+        entries = json.loads(extra.read_text(encoding="utf-8"))
+        raw += [e for e in entries if e.get("synopsis_es", "").strip()]
     return raw
 
 

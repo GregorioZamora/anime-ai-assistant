@@ -1,0 +1,218 @@
+[
+  {
+    "id": "fullmetal-alchemist-brotherhood-anime",
+    "title_es": "Fullmetal Alchemist: Brotherhood",
+    "title_en": "Fullmetal Alchemist: Brotherhood",
+    "media_type": "anime",
+    "genres": [
+      "action",
+      "adventure",
+      "drama",
+      "fantasy"
+    ],
+    "vibe": [],
+    "synopsis_es": "Dos hermanos alquimistas, Edward y Alphonse, buscan la piedra filosofal para recuperar lo que perdieron al intentar resucitar a su madre.",
+    "lore_notes": {
+      "setting": "Amestris, un país militarizado donde la alquimia se rige por el intercambio equivalente.",
+      "themes": "La hermandad, el precio de las propias decisiones, la guerra y el valor de la vida."
+    }
+  },
+  {
+    "id": "steins-gate-anime",
+    "title_es": "Steins;Gate",
+    "title_en": "Steins;Gate",
+    "media_type": "anime",
+    "genres": [
+      "drama",
+      "psychological",
+      "sci-fi",
+      "thriller"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un estudiante excéntrico y sus amigos descubren que un microondas modificado puede enviar mensajes al pasado, y cada cambio trae consecuencias.",
+    "lore_notes": {
+      "setting": "Akihabara, Tokio, en 2010, en un pequeño laboratorio improvisado.",
+      "themes": "Los viajes en el tiempo, la responsabilidad, la amistad y el coste de cambiar el destino."
+    }
+  },
+  {
+    "id": "cowboy-bebop-anime",
+    "title_es": "Cowboy Bebop",
+    "title_en": "Cowboy Bebop",
+    "media_type": "anime",
+    "genres": [
+      "action",
+      "adventure",
+      "drama",
+      "sci-fi"
+    ],
+    "vibe": [],
+    "synopsis_es": "Una tripulación de cazarrecompensas recorre el espacio a bordo de la nave Bebop mientras cada uno arrastra su pasado.",
+    "lore_notes": {
+      "setting": "El sistema solar colonizado en el año 2071, con aire de cine negro y mucho jazz.",
+      "themes": "La soledad, el pasado del que no se puede huir y la familia improvisada."
+    }
+  },
+  {
+    "id": "death-note-anime",
+    "title_es": "Death Note",
+    "title_en": "Death Note",
+    "media_type": "anime",
+    "genres": [
+      "mystery",
+      "psychological",
+      "supernatural",
+      "thriller"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un estudiante brillante encuentra un cuaderno que mata a quien tenga su nombre escrito en él, y un detective intenta atraparlo.",
+    "lore_notes": {
+      "setting": "El Japón actual, con un dios de la muerte que solo ven quienes tocan el cuaderno.",
+      "themes": "La justicia, la corrupción del poder y un duelo de inteligencia."
+    }
+  },
+  {
+    "id": "mob-psycho-100-anime",
+    "title_es": "Mob Psycho 100",
+    "title_en": "Mob Psycho 100",
+    "media_type": "anime",
+    "genres": [
+      "action",
+      "comedy",
+      "slice of life",
+      "supernatural"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un chico tímido con enormes poderes psíquicos intenta llevar una vida normal mientras trabaja para un supuesto médium estafador.",
+    "lore_notes": {
+      "setting": "Una ciudad japonesa actual con espíritus y otras personas con poderes.",
+      "themes": "Crecer, gestionar las emociones y la idea de que un don no te hace mejor que nadie."
+    }
+  },
+  {
+    "id": "haikyu-anime",
+    "title_es": "Haikyu!!",
+    "title_en": "HAIKYU!!",
+    "media_type": "anime",
+    "genres": [
+      "comedy",
+      "drama",
+      "sports"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un chico bajito apasionado por el voleibol entra en el equipo de su instituto y debe entenderse con un colocador que fue su rival.",
+    "lore_notes": {
+      "setting": "El instituto Karasuno, en la prefectura de Miyagi, y los torneos escolares de voleibol.",
+      "themes": "El trabajo en equipo, la superación y la rivalidad sana."
+    }
+  },
+  {
+    "id": "berserk-manga",
+    "title_es": "Berserk",
+    "title_en": "Berserk",
+    "media_type": "manga",
+    "genres": [
+      "action",
+      "adventure",
+      "drama",
+      "fantasy",
+      "horror"
+    ],
+    "vibe": [],
+    "synopsis_es": "Guts, un mercenario con una espada gigantesca, se une a la Banda del Halcón, liderada por el ambicioso Griffith.",
+    "lore_notes": {
+      "setting": "Un mundo de fantasía oscura inspirado en la Europa medieval, asolado por la guerra y los demonios.",
+      "themes": "La ambición, la traición, el trauma y la voluntad de sobrevivir. Contiene violencia muy explícita."
+    }
+  },
+  {
+    "id": "vagabond-manga",
+    "title_es": "Vagabond",
+    "title_en": "Vagabond",
+    "media_type": "manga",
+    "genres": [
+      "action",
+      "adventure",
+      "drama"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un joven violento recorre Japón buscando ser el espadachín más fuerte y acaba enfrentándose a sí mismo. Se inspira en Miyamoto Musashi.",
+    "lore_notes": {
+      "setting": "El Japón de comienzos del siglo XVII, tras la batalla de Sekigahara.",
+      "themes": "El camino de la espada, la madurez y el sentido de la fuerza."
+    }
+  },
+  {
+    "id": "one-piece-manga",
+    "title_es": "One Piece",
+    "title_en": "One Piece",
+    "media_type": "manga",
+    "genres": [
+      "action",
+      "adventure",
+      "comedy",
+      "fantasy"
+    ],
+    "vibe": [],
+    "synopsis_es": "Luffy, un chico con el cuerpo de goma, reúne una tripulación para encontrar el tesoro One Piece y ser el rey de los piratas.",
+    "lore_notes": {
+      "setting": "Un mundo de océanos e islas, con frutas del diablo que otorgan poderes.",
+      "themes": "La libertad, la amistad, los sueños y la lucha contra la injusticia."
+    }
+  },
+  {
+    "id": "20th-century-boys-manga",
+    "title_es": "20th Century Boys",
+    "title_en": "20th Century Boys",
+    "media_type": "manga",
+    "genres": [
+      "drama",
+      "mystery",
+      "psychological",
+      "sci-fi",
+      "thriller"
+    ],
+    "vibe": [],
+    "synopsis_es": "Kenji descubre que una secta está llevando a la realidad las fantasías sobre el fin del mundo que inventó de niño con sus amigos.",
+    "lore_notes": {
+      "setting": "Japón, alternando la infancia de los años setenta con el cambio de siglo y el futuro.",
+      "themes": "La nostalgia, la manipulación de masas y la responsabilidad de la gente corriente."
+    }
+  },
+  {
+    "id": "chainsaw-man-manga",
+    "title_es": "Chainsaw Man",
+    "title_en": "Chainsaw Man",
+    "media_type": "manga",
+    "genres": [
+      "action",
+      "comedy",
+      "drama",
+      "horror",
+      "supernatural"
+    ],
+    "vibe": [],
+    "synopsis_es": "Denji, un joven ahogado en deudas, se fusiona con su demonio mascota, gana el poder de las motosierras y pasa a cazar demonios para el Estado.",
+    "lore_notes": {
+      "setting": "Un Japón alternativo donde los demonios nacen de los miedos humanos.",
+      "themes": "La pobreza, el deseo de una vida normal y la manipulación."
+    }
+  },
+  {
+    "id": "slam-dunk-manga",
+    "title_es": "Slam Dunk",
+    "title_en": "Slam Dunk",
+    "media_type": "manga",
+    "genres": [
+      "comedy",
+      "drama",
+      "sports"
+    ],
+    "vibe": [],
+    "synopsis_es": "Hanamichi, un pandillero pelirrojo, empieza a jugar al baloncesto para impresionar a una chica y acaba tomándoselo en serio.",
+    "lore_notes": {
+      "setting": "El instituto Shohoku y los campeonatos escolares de baloncesto en Japón.",
+      "themes": "La superación, el trabajo en equipo y descubrir una pasión."
+    }
+  }
+]
