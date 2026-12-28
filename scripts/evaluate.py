@@ -22,13 +22,17 @@ def evaluate(
     cases: list[dict[str, Any]],
     chunks: list[dict[str, str]],
     semantic: SemanticSearch | None = None,
+    min_similarity: float = settings.min_similarity,
 ) -> dict[str, Any]:
     """Acierto: sale algún fragmento esperado; o nada, si no hay respuesta."""
     hits = first = abstained = 0
     failures = []
     for case in cases:
         expected = set(case["expected"])
-        found = [c["chunk_id"] for c in hybrid_search(case["question"], chunks, semantic)]
+        results = hybrid_search(
+            case["question"], chunks, semantic, min_similarity=min_similarity
+        )
+        found = [c["chunk_id"] for c in results]
         if expected:
             ok = bool(expected & set(found))
             hits += ok

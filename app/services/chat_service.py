@@ -155,7 +155,7 @@ def _default_openai_caller(
         "Authorization": f"Bearer {app_settings.llm_api_key}",
         "Content-Type": "application/json",
     }
-    url = "https://api.openai.com/v1/chat/completions"
+    url = f"{app_settings.llm_base_url.rstrip('/')}/chat/completions"
     timeout_s = float(getattr(app_settings, "llm_timeout_seconds", 20))
     max_retries = int(getattr(app_settings, "llm_max_retries", 2))
     backoff_base_s = float(getattr(app_settings, "llm_retry_backoff_seconds", 0.5))

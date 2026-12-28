@@ -6,6 +6,11 @@ class Settings(BaseSettings):
 
     llm_api_key: str | None = None
     llm_model: str = "gpt-4o-mini"
+    # Cualquier API compatible con la de OpenAI (OpenAI, Ollama...)
+    llm_base_url: str = "https://api.openai.com/v1"
+    embedding_model: str = "text-embedding-3-small"
+    # Depende del modelo de embeddings: se calcula con scripts.calibrate
+    min_similarity: float = 0.3
     llm_timeout_seconds: float = 15.0
     database_url: str | None = None
     llm_max_retries: int = 2

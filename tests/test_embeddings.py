@@ -31,3 +31,17 @@ def test_embed_requires_key() -> None:
 def test_embed_rejects_malformed_response() -> None:
     with pytest.raises(ValueError):
         embed("hola", Settings(llm_api_key="falsa"), lambda *_: {})
+
+
+def test_embed_uses_configured_provider() -> None:
+    def fake_post(url, headers, body, timeout):
+        assert url == "http://localhost:11434/v1/embeddings"
+        assert body["model"] == "bge-m3"
+        return {"data": [{"embedding": [1.0]}]}
+
+    settings = Settings(
+        llm_api_key="ollama",
+        llm_base_url="http://localhost:11434/v1/",
+        embedding_model="bge-m3",
+    )
+    assert embed("hola", settings, fake_post) == [1.0]

@@ -64,7 +64,7 @@ def openai_llm(settings: Settings) -> Llm:
     def call(system: str, user: str) -> dict[str, Any]:
         try:
             data = _post_openai_json(
-                "https://api.openai.com/v1/chat/completions",
+                f"{settings.llm_base_url.rstrip('/')}/chat/completions",
                 {
                     "Authorization": f"Bearer {settings.llm_api_key}",
                     "Content-Type": "application/json",
@@ -112,5 +112,7 @@ def ask(question: str, settings: Settings) -> AskResponse:
     chunks = [chunk for item in load_catalog() for chunk in build_chunks(item)]
     has_key = bool(settings.llm_api_key)
     semantic = _semantic(settings) if has_key and settings.database_url else None
-    evidence = hybrid_search(question, chunks, semantic)
+    evidence = hybrid_search(
+        question, chunks, semantic, min_similarity=settings.min_similarity
+    )
     return answer(question, evidence, openai_llm(settings) if has_key else None)
