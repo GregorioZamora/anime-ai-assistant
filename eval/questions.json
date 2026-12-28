@@ -1,0 +1,22 @@
+[
+  {"question": "¿Cómo funciona la magia en Frieren?", "expected": ["frieren-sousou:lore:magic_system"]},
+  {"question": "elfa que ha vencido al Rey Demonio", "expected": ["frieren-sousou:synopsis"]},
+  {"question": "médico que persigue a un asesino", "expected": ["monster-urasawa:synopsis"]},
+  {"question": "guerreros vikingos", "expected": ["vinland-saga:lore:themes"]},
+  {"question": "alquimia", "expected": ["fullmetal-alchemist-brotherhood-anime:lore:setting", "fullmetal-alchemist-brotherhood-anime:synopsis"]},
+  {"question": "viajes en el tiempo", "expected": ["steins-gate-anime:lore:themes"]},
+  {"question": "cazarrecompensas en el espacio", "expected": ["cowboy-bebop-anime:synopsis"]},
+  {"question": "cuaderno que mata", "expected": ["death-note-anime:synopsis"]},
+  {"question": "chico con poderes psíquicos", "expected": ["mob-psycho-100-anime:synopsis"]},
+  {"question": "anime de voleibol", "expected": ["haikyu-anime:synopsis", "haikyu-anime:lore:setting"]},
+  {"question": "mercenario con una espada enorme", "expected": ["berserk-manga:synopsis"]},
+  {"question": "samurái en el Japón antiguo", "expected": ["vagabond-manga:synopsis", "vagabond-manga:lore:setting"]},
+  {"question": "piratas buscando un tesoro", "expected": ["one-piece-manga:synopsis"]},
+  {"question": "secta y fin del mundo", "expected": ["20th-century-boys-manga:synopsis"]},
+  {"question": "motosierras y demonios", "expected": ["chainsaw-man-manga:synopsis"]},
+  {"question": "baloncesto", "expected": ["slam-dunk-manga:synopsis", "slam-dunk-manga:lore:setting"]},
+  {"question": "¿Cuál es la capital de Francia?", "expected": []},
+  {"question": "receta de tortilla de patatas", "expected": []},
+  {"question": "¿Quién es el protagonista de Naruto?", "expected": []},
+  {"question": "cómo arreglar un tractor", "expected": []}
+]
