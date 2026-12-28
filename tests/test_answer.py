@@ -40,3 +40,9 @@ def test_ask_endpoint_offline(monkeypatch) -> None:
 
     unknown = client.post("/ask", json={"question": "tractores"}).json()
     assert unknown["reply"] == ABSTAIN and unknown["citations"] == []
+
+
+@pytest.mark.parametrize("citation", [1, "1", "[1]", "a:synopsis"])
+def test_accepts_numbered_citations(citation: object) -> None:
+    fake = lambda s, u: {"reply": "Es una elfa.", "citations": [citation]}
+    assert answer("?", EVIDENCE, fake).citations == ["a:synopsis"]
