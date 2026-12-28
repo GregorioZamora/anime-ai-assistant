@@ -10,6 +10,7 @@ def build_chunks(item: dict[str, Any]) -> list[dict[str, str]]:
         return {
             "chunk_id": f"{item['id']}:{section}",
             "media_id": item["id"],
+            "title": item.get("title_es", ""),
             "section": section,
             "language": "es",
             "text": text.strip(),
