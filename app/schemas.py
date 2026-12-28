@@ -39,3 +39,12 @@ class ChatResponse(BaseModel):
     reply: str
     model: str
     metadata: MediaMetadata | None = None
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+
+
+class AskResponse(BaseModel):
+    reply: str
+    citations: list[str] = Field(default_factory=list)
+    mode: Literal["mock", "llm"]

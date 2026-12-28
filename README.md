@@ -54,6 +54,10 @@ Start the API:
 uvicorn app.main:app --reload
 ```
 
+Questions with citations (`POST /ask`, body `{"question": "..."}`) work offline with
+lexical search. For semantic search and LLM answers, set `LLM_API_KEY`, start the
+database with `docker compose up -d` and run `python -m app.ingestion.ingest`.
+
 Run the offline test suite:
 
 ```bash
