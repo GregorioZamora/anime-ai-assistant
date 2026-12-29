@@ -16,6 +16,12 @@ body { margin:0; background:var(--tone) radial-gradient(color-mix(in srgb,var(--
 main { max-width:40rem; margin:0 auto; padding:2rem 1rem; }
 .panel { background:var(--paper); border:3px solid var(--ink); padding:1.25rem; }
 h1 { font-weight:900; font-size:clamp(1.7rem,6vw,2.4rem); line-height:1.15; margin:0 0 1rem; }
+h2 { font-weight:900; font-size:1.4rem; margin:0 0 .75rem; }
+#recommend-form { margin-top:2.5rem; }
+input, select { width:100%; font:inherit; color:inherit; background:var(--paper); border:2px solid var(--ink); padding:.6rem .75rem; margin-bottom:.75rem; }
+#recommendations { margin:1rem 0 0; padding-left:1.2rem; }
+#recommendations:empty { display:none; }
+#recommendations li { margin-bottom:.5rem; }
 textarea { width:100%; min-height:6rem; resize:vertical; font:inherit; color:inherit; background:var(--paper); border:2px solid var(--ink); padding:.75rem; }
 button { font:inherit; font-weight:900; margin-top:.75rem; padding:.6rem 1.4rem; background:var(--accent); color:var(--on-accent); border:2px solid var(--ink); cursor:pointer; }
 button:disabled { opacity:.6; cursor:wait; }
@@ -39,10 +45,24 @@ button:disabled { opacity:.6; cursor:wait; }
     <p id="reply"></p>
     <ul id="sources" aria-label="Fuentes"></ul>
   </section>
+  <form class="panel" id="recommend-form">
+    <h2>¿Qué veo o leo ahora?</h2>
+    <label for="liked">Tus favoritas, separadas por comas</label>
+    <input id="liked" required placeholder="Hunter x Hunter, Haikyuu">
+    <label for="medium">Quiero</label>
+    <select id="medium">
+      <option value="both">Anime o manga</option>
+      <option value="anime">Anime</option>
+      <option value="manga">Manga</option>
+    </select>
+    <button id="recommend-button">Recomiéndame</button>
+    <p id="status" role="status"></p>
+    <ul id="recommendations"></ul>
+  </form>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const button = document.querySelector("button");
+const button = document.querySelector("#form button");
 const NAMES = { synopsis: "sinopsis", setting: "ambientación", themes: "temas", magic_system: "sistema de magia" };
 
 function sourceName(id) {
@@ -79,6 +99,42 @@ $("form").addEventListener("submit", async (event) => {
   } finally {
     button.disabled = false;
     button.textContent = "Preguntar";
+  }
+});
+
+$("recommend-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const liked = $("liked").value.split(",").map((t) => t.trim()).filter(Boolean);
+  $("recommendations").replaceChildren();
+  if (!liked.length || liked.length > 10) {
+    $("status").textContent = "Escribe entre 1 y 10 obras, separadas por comas.";
+    return;
+  }
+  $("recommend-button").disabled = true;
+  $("status").textContent = "Buscando…";
+  try {
+    const response = await fetch("/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ liked_titles: liked, media_type: $("medium").value }),
+    });
+    if (!response.ok) throw new Error(response.status);
+    const data = await response.json();
+    for (const { title, reason } of data.recommendations) {
+      const item = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = title;
+      item.append(name, `. ${reason}`);
+      $("recommendations").append(item);
+    }
+    const notes = [];
+    if (data.unknown_titles.length) notes.push(`Aún no conozco: ${data.unknown_titles.join(", ")}.`);
+    if (!data.recommendations.length) notes.push("No tengo recomendaciones con esas obras.");
+    $("status").textContent = notes.join(" ");
+  } catch {
+    $("status").textContent = "No se pudo obtener la recomendación. Comprueba que el servidor está encendido.";
+  } finally {
+    $("recommend-button").disabled = false;
   }
 });
 </script>
