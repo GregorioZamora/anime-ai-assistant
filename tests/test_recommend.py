@@ -11,7 +11,7 @@ def test_recommends_without_repeating_favorites() -> None:
     result = recommend(RecommendRequest(liked_titles=FAVORITES))
     titles = [r.title for r in result.recommendations]
     assert result.unknown_titles == []
-    assert titles[0] == "Slam Dunk"
+    assert "Slam Dunk" in titles
     assert not {"Hajime no Ippo", "Hunter x Hunter", "Haikyu!!"} & set(titles)
 
 

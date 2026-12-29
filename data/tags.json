@@ -15,5 +15,17 @@
   "chainsaw-man-manga": ["oscuro", "humor"],
   "slam-dunk-manga": ["emoción", "superación", "compañerismo", "humor"],
   "hajime-no-ippo-manga": ["disciplina", "superación", "emoción"],
-  "hunter-x-hunter-anime": ["construcción del mundo", "sistema de poder", "intriga"]
+  "hunter-x-hunter-anime": ["construcción del mundo", "sistema de poder", "intriga"],
+  "kuroko-no-basket": ["emoción", "compañerismo", "superación"],
+  "blue-lock": ["emoción", "superación", "intriga"],
+  "ashita-no-joe": ["disciplina", "superación", "reflexivo"],
+  "ping-pong": ["reflexivo", "superación", "disciplina"],
+  "yu-yu-hakusho": ["sistema de poder", "compañerismo", "emoción"],
+  "jujutsu-kaisen": ["sistema de poder", "oscuro", "emoción"],
+  "demon-slayer": ["emoción", "superación", "disciplina"],
+  "attack-on-titan": ["construcción del mundo", "intriga", "oscuro"],
+  "my-hero-academia": ["superación", "sistema de poder", "compañerismo"],
+  "dr-stone": ["construcción del mundo", "intriga", "humor"],
+  "assassination-classroom": ["humor", "superación", "compañerismo"],
+  "kingdom": ["construcción del mundo", "disciplina", "superación"]
 }

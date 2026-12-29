@@ -248,5 +248,205 @@
       "setting": "Un mundo de cazadores licenciados, criaturas extrañas y una energía llamada nen.",
       "themes": "La amistad, la aventura, la ambición y la cara oscura de crecer."
     }
+  },
+  {
+    "id": "kuroko-no-basket",
+    "title_es": "Kuroko no Basket",
+    "title_en": "Kuroko no Basket",
+    "media_type": "both",
+    "genres": [
+      "comedy",
+      "sports"
+    ],
+    "vibe": [],
+    "synopsis_es": "Kuroko, un jugador que pasa desapercibido, se alía con un compañero explosivo para ganar a los prodigios de su antiguo equipo.",
+    "lore_notes": {
+      "setting": "El instituto Seirin y los torneos escolares de baloncesto.",
+      "themes": "El juego en equipo frente al talento individual."
+    }
+  },
+  {
+    "id": "blue-lock",
+    "title_es": "Blue Lock",
+    "title_en": "Blue Lock",
+    "media_type": "both",
+    "genres": [
+      "sports",
+      "drama",
+      "psychological"
+    ],
+    "vibe": [],
+    "synopsis_es": "Cientos de jóvenes delanteros compiten encerrados en un programa que busca crear al mejor goleador de Japón.",
+    "lore_notes": {
+      "setting": "Unas instalaciones aisladas dedicadas al fútbol.",
+      "themes": "La ambición, el ego y la competencia sin tregua."
+    }
+  },
+  {
+    "id": "ashita-no-joe",
+    "title_es": "Ashita no Joe",
+    "title_en": "Ashita no Joe",
+    "media_type": "both",
+    "genres": [
+      "sports",
+      "drama"
+    ],
+    "vibe": [],
+    "synopsis_es": "Joe, un joven problemático sin rumbo, encuentra en el boxeo y en un viejo entrenador una razón para luchar.",
+    "lore_notes": {
+      "setting": "Los barrios pobres de Tokio en la posguerra.",
+      "themes": "La disciplina, el orgullo y entregarse por completo."
+    }
+  },
+  {
+    "id": "ping-pong",
+    "title_es": "Ping Pong",
+    "title_en": "Ping Pong",
+    "media_type": "both",
+    "genres": [
+      "sports",
+      "drama",
+      "psychological"
+    ],
+    "vibe": [],
+    "synopsis_es": "Dos amigos de la infancia con formas opuestas de entender el tenis de mesa se enfrentan a sus propios límites.",
+    "lore_notes": {
+      "setting": "Institutos japoneses y sus campeonatos de tenis de mesa.",
+      "themes": "El talento, el esfuerzo, la amistad y por qué competimos."
+    }
+  },
+  {
+    "id": "yu-yu-hakusho",
+    "title_es": "Yu Yu Hakusho",
+    "title_en": "Yu Yu Hakusho",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "comedy",
+      "supernatural"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un joven pendenciero muere salvando a un niño y regresa como detective del mundo espiritual.",
+    "lore_notes": {
+      "setting": "Un Japón donde conviven humanos, espíritus y demonios.",
+      "themes": "La redención, la amistad y los combates."
+    }
+  },
+  {
+    "id": "jujutsu-kaisen",
+    "title_es": "Jujutsu Kaisen",
+    "title_en": "Jujutsu Kaisen",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "supernatural",
+      "horror"
+    ],
+    "vibe": [],
+    "synopsis_es": "Itadori se traga un objeto maldito e ingresa en una escuela de hechiceros que combaten maldiciones.",
+    "lore_notes": {
+      "setting": "Un Japón actual donde las emociones negativas engendran maldiciones.",
+      "themes": "La muerte, el deber y la amistad."
+    }
+  },
+  {
+    "id": "demon-slayer",
+    "title_es": "Demon Slayer",
+    "title_en": "Demon Slayer",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "fantasy",
+      "supernatural"
+    ],
+    "vibe": [],
+    "synopsis_es": "Tanjiro se hace cazador de demonios para salvar a su hermana, convertida en uno tras atacar a su familia.",
+    "lore_notes": {
+      "setting": "El Japón de la era Taisho, con un cuerpo secreto de cazadores.",
+      "themes": "La familia, la compasión y el entrenamiento."
+    }
+  },
+  {
+    "id": "attack-on-titan",
+    "title_es": "Attack on Titan",
+    "title_en": "Attack on Titan",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "drama",
+      "mystery"
+    ],
+    "vibe": [],
+    "synopsis_es": "La humanidad vive tras enormes murallas para protegerse de los titanes, hasta que un ataque lo cambia todo.",
+    "lore_notes": {
+      "setting": "Un mundo amurallado cuyo pasado es un misterio.",
+      "themes": "La libertad, la guerra y el miedo al otro."
+    }
+  },
+  {
+    "id": "my-hero-academia",
+    "title_es": "My Hero Academia",
+    "title_en": "My Hero Academia",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "comedy"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un chico nacido sin poderes hereda el de su héroe favorito y entra en una academia para héroes.",
+    "lore_notes": {
+      "setting": "Una sociedad donde casi todo el mundo tiene un don.",
+      "themes": "La superación y qué significa ser un héroe."
+    }
+  },
+  {
+    "id": "dr-stone",
+    "title_es": "Dr. Stone",
+    "title_en": "Dr. Stone",
+    "media_type": "both",
+    "genres": [
+      "adventure",
+      "comedy",
+      "sci-fi"
+    ],
+    "vibe": [],
+    "synopsis_es": "Miles de años después de que la humanidad quedara petrificada, un genio se propone reconstruir la civilización con ciencia.",
+    "lore_notes": {
+      "setting": "Una Tierra devuelta a la naturaleza.",
+      "themes": "La ciencia, el ingenio y la cooperación."
+    }
+  },
+  {
+    "id": "assassination-classroom",
+    "title_es": "Assassination Classroom",
+    "title_en": "Assassination Classroom",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "comedy",
+      "drama"
+    ],
+    "vibe": [],
+    "synopsis_es": "Una clase marginada tiene un año para eliminar a su profesor, un ser extraño que amenaza el planeta.",
+    "lore_notes": {
+      "setting": "Un aula apartada de un instituto japonés.",
+      "themes": "La educación, la confianza y crecer."
+    }
+  },
+  {
+    "id": "kingdom",
+    "title_es": "Kingdom",
+    "title_en": "Kingdom",
+    "media_type": "both",
+    "genres": [
+      "action",
+      "drama"
+    ],
+    "vibe": [],
+    "synopsis_es": "Un huérfano de guerra sueña con convertirse en el mayor general bajo el cielo.",
+    "lore_notes": {
+      "setting": "La China del período de los Reinos Combatientes.",
+      "themes": "La estrategia, la lealtad y la ambición."
+    }
   }
 ]
