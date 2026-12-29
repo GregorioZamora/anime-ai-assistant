@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import app
-from app.services.answer_service import ABSTAIN, answer
+from app.services.answer_service import ABSTAIN, answer, ask, requested_type
 
 EVIDENCE = [{"chunk_id": "a:synopsis", "title": "A", "text": "Una elfa."}]
 
@@ -46,3 +46,17 @@ def test_ask_endpoint_offline(monkeypatch) -> None:
 def test_accepts_numbered_citations(citation: object) -> None:
     fake = lambda s, u: {"reply": "Es una elfa.", "citations": [citation]}
     assert answer("?", EVIDENCE, fake).citations == ["a:synopsis"]
+
+
+def test_respects_requested_media_type() -> None:
+    offline = Settings(llm_api_key=None, database_url=None, _env_file=None)
+    citations = ask("manga de voleibol o baloncesto", offline).citations
+    assert citations and all("-manga:" in c for c in citations)
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [("Un manga", "manga"), ("animes cortos", "anime"), ("anime o manga", None), ("magia", None)],
+)
+def test_requested_type(question: str, expected: str | None) -> None:
+    assert requested_type(question) == expected

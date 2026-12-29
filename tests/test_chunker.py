@@ -21,3 +21,8 @@ def test_empty_texts_are_skipped() -> None:
 def test_catalog_ids_are_unique() -> None:
     ids = [c["chunk_id"] for item in load_catalog() for c in build_chunks(item)]
     assert ids and len(ids) == len(set(ids))
+
+
+def test_synopsis_includes_genres_in_spanish() -> None:
+    chunk = build_chunks({**ITEM, "genres": ["sports", "drama"]})[0]
+    assert chunk["text"] == "Una sinopsis. Géneros: deportes, drama."
