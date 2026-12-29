@@ -2,7 +2,7 @@
 
 An end-to-end AI engineering project that applies enterprise AI patterns—structured outputs, hybrid RAG, stateful agents, LLMOps, and access control—to the anime and manga domain.
 
-**Status:** Phase 1 completed; moving into Phase 2 (hybrid search & lore with citations).
+**Status:** Phases 1 and 2 completed. Next: Phase 3 (recommendation engine).
 
 ## Project goals
 
@@ -18,48 +18,53 @@ Rather than building a basic LLM wrapper, this repository evolves iteratively to
 ## Architecture & stack
 
 - **Backend:** Python, FastAPI, Pydantic, psycopg
-- **Frontend:** React (planned)
-- **Database:** PostgreSQL (`pgvector` planned for Phase 2)
-- **Infrastructure:** Docker / Docker Compose (planned)
+- **Frontend:** single HTML page at `/` (React planned)
+- **Database:** PostgreSQL with `pgvector`
+- **Infrastructure:** Docker Compose (database); Ollama or any OpenAI-compatible provider
 - **Testing & Observability:** `pytest` (offline-capable suite); OpenTelemetry / Langfuse or Arize Phoenix (planned)
 
 ## Roadmap
 
 - **Phase 1 — Base HTTP, Schemas & Reliability (Completed):** `POST /chat` with `ChatRequest`/`ChatResponse` and `MediaMetadata` (`anime`/`manga`/`both`), uniform `[mock]` mode, SHA-256 `input_hash`, timeouts and exponential backoff retries (`llm_max_retries`, `llm_retry_backoff_seconds`), PostgreSQL audit logging (`PostgresAuditRepository` with `NoOpAuditRepository` fallback), explicit `504`/`502` HTTP error mapping, and offline `pytest` coverage.
-- **Phase 2 — Hybrid Search & Lore with Citations (Next):** Ingestion of synopses, entries, and lore (ES/EN), hybrid retrieval (lexical + semantic), grounded answers with citations, and abstention when evidence is insufficient.
+- **Phase 2 — Hybrid Search & Lore with Citations (Completed):** Ingestion of synopses and lore (stored in Spanish; questions in ES/EN), hybrid retrieval (lexical + semantic), grounded answers with citations, and abstention when evidence is insufficient.
 - **Phase 3 — Recommendation Engine by Medium & Taste:** History cross-referencing (`liked_titles`, `media_type`, `desired_vibe`), duplicate and wrong-medium penalties, and explainable ranking with reasons.
 - **Phase 4 — Agents & Human-in-the-Loop Tools:** Read-only external catalog queries and watchlist/tracking change proposals requiring explicit user confirmation.
 - **Phase 5 — Evaluation, Guardrails & Spoiler Control:** Regression suite (ES/EN, medium accuracy, groundedness), latency/cost guardrails, and episode/chapter anti-spoiler filtering (plus `ARCHITECTURE.md` / `MODEL_CARD.md`).
 
 ## Setup
 
-Install dependencies and configure the environment:
-
 ```bash
 pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Optional audit logging (PostgreSQL 13+):
+Without `LLM_API_KEY` the app runs offline with lexical search. For local models,
+install [Ollama](https://ollama.com), then:
 
 ```bash
-createdb anime_ai
-psql -d anime_ai -f db/migrations/001_chat_audit_logs.sql
-psql -d anime_ai -f db/migrations/002_add_tool_used.sql
+ollama pull bge-m3
+ollama pull llama3.2
+docker compose up -d
+python -m app.ingestion.ingest
 ```
 
-Start the API:
+and set in `.env`:
 
-```bash
-uvicorn app.main:app --reload
+```text
+LLM_API_KEY=ollama
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_MODEL=llama3.2
+EMBEDDING_MODEL=bge-m3
+LLM_TIMEOUT_SECONDS=120
+MIN_SIMILARITY=0.54
 ```
 
-Questions with citations (`POST /ask`, body `{"question": "..."}`) work offline with
-lexical search. For semantic search and LLM answers, set `LLM_API_KEY`, start the
-database with `docker compose up -d` and run `python -m app.ingestion.ingest`.
+Start the app with `uvicorn app.main:app --reload` and open `http://127.0.0.1:8000`.
 
-Run the offline test suite:
+## Testing and evaluation
 
 ```bash
 python -m pytest -v
+python -m scripts.evaluate --semantic        # add --en for English questions
+python -m scripts.calibrate                  # choose MIN_SIMILARITY
 ```

@@ -60,3 +60,16 @@ def test_respects_requested_media_type() -> None:
 )
 def test_requested_type(question: str, expected: str | None) -> None:
     assert requested_type(question) == expected
+
+
+def test_english_questions_get_english_answers() -> None:
+    assert answer("What is this?", []).reply.startswith("I don't")
+    prompts = []
+
+    def fake(system: str, user: str) -> dict:
+        prompts.append(user)
+        return {"reply": "An elf.", "citations": [1]}
+
+    answer("Who is the elf?", EVIDENCE, fake)
+    answer("¿Quién es la elfa?", EVIDENCE, fake)
+    assert "Answer in English" in prompts[0] and "Answer in English" not in prompts[1]

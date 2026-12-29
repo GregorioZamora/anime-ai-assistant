@@ -24,6 +24,18 @@ logger = logging.getLogger(__name__)
 Llm = Callable[[str, str], dict[str, Any]]
 
 ABSTAIN = "No tengo información suficiente para responder."
+ABSTAIN_EN = "I don't have enough information to answer."
+
+# Palabras frecuentes al preguntar en inglés y que no se usan en español
+ENGLISH_WORDS = frozenset(
+    "what who how where when why which is are does do the of about recommend "
+    "tell me can you with".split()
+) - {"me", "do"}
+
+
+def is_english(question: str) -> bool:
+    words = re.findall(r"[a-z]+", question.lower())
+    return sum(word in ENGLISH_WORDS for word in words) >= 2
 
 SYSTEM = (
     "Responde en el idioma de la pregunta y SOLO con la información del contexto. "
@@ -52,7 +64,10 @@ def answer(
     question: str, evidence: list[dict[str, str]], llm: Llm | None = None
 ) -> AskResponse:
     mode = "llm" if llm else "mock"
-    abstention = AskResponse(reply=ABSTAIN, citations=[], mode=mode)
+    english = is_english(question)
+    abstention = AskResponse(
+        reply=ABSTAIN_EN if english else ABSTAIN, citations=[], mode=mode
+    )
     if not evidence:
         return abstention
 
@@ -65,7 +80,9 @@ def answer(
     context = "\n".join(
         f"[{n}] {c['title']}: {c['text']}" for n, c in enumerate(evidence, start=1)
     )
-    raw = llm(SYSTEM, f"Contexto:\n{context}\n\nPregunta: {question}")
+    # Los textos están en español: sin esto, el modelo contesta en español
+    language = "\n\nAnswer in English." if english else ""
+    raw = llm(SYSTEM, f"Contexto:\n{context}\n\nPregunta: {question}{language}")
     if not isinstance(raw, dict) or not isinstance(raw.get("citations"), list):
         raise ValueError("La respuesta del LLM no tiene el formato esperado")
 

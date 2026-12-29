@@ -1,0 +1,9 @@
+[
+  {"question": "How does magic work in Frieren?", "expected": ["frieren-sousou:lore:magic_system"]},
+  {"question": "a notebook that kills people", "expected": ["death-note-anime:synopsis"]},
+  {"question": "Which story is about pirates looking for treasure?", "expected": ["one-piece-manga:synopsis"]},
+  {"question": "a basketball manga", "expected": ["slam-dunk-manga:synopsis", "slam-dunk-manga:lore:setting"]},
+  {"question": "time travel", "expected": ["steins-gate-anime:synopsis", "steins-gate-anime:lore:themes"]},
+  {"question": "What is the capital of France?", "expected": []},
+  {"question": "Who is the main character of Naruto?", "expected": []}
+]

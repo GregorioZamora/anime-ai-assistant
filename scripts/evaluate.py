@@ -2,6 +2,7 @@
 
 Uso:  python -m scripts.evaluate              (solo léxica, sin coste)
       python -m scripts.evaluate --semantic   (híbrida: necesita clave e ingesta)
+      Añade --en para usar las preguntas en inglés.
 """
 
 import json
@@ -69,7 +70,8 @@ def main() -> None:
             with psycopg.connect(settings.database_url, connect_timeout=3) as conn:
                 return semantic_search(embed(query, settings), conn, limit)
 
-    r = evaluate(json.loads(QUESTIONS.read_text(encoding="utf-8")), chunks, semantic)
+    path = QUESTIONS.with_name("questions_en.json") if "--en" in sys.argv else QUESTIONS
+    r = evaluate(json.loads(path.read_text(encoding="utf-8")), chunks, semantic)
     print(f"Encontrado entre los 3 primeros: {r['hits']}/{r['answerable']}")
     print(f"Encontrado en primer lugar:      {r['first']}/{r['answerable']}")
     print(f"Abstenciones correctas:          {r['abstained']}/{r['unanswerable']}")
