@@ -1,5 +1,8 @@
+import json
+
 from app.schemas import RecommendRequest
-from app.services.recommend_service import recommend
+from app.services.recommend_service import TAGS_PATH, recommend
+from app.tools.catalog_tool import load_catalog
 
 FAVORITES = ["Hajime no Ippo", "Hunter x Hunter", "haikyuu"]
 
@@ -17,3 +20,13 @@ def test_respects_medium_and_reports_unknown_titles() -> None:
     result = recommend(request)
     assert result.unknown_titles == ["Naruto"]
     assert all(r.media_type == "manga" for r in result.recommendations)
+
+
+def test_every_work_has_tags() -> None:
+    tags = json.loads(TAGS_PATH.read_text(encoding="utf-8"))
+    assert {item["id"] for item in load_catalog()} <= set(tags)
+
+
+def test_taste_beats_genres_and_dark_works_drop() -> None:
+    titles = [r.title for r in recommend(RecommendRequest(liked_titles=FAVORITES)).recommendations]
+    assert "Berserk" not in titles

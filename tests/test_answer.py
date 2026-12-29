@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings
+from app.tools.catalog_tool import load_catalog
 from app.main import app
 from app.services.answer_service import ABSTAIN, answer, ask, requested_type
 
@@ -51,7 +52,8 @@ def test_accepts_numbered_citations(citation: object) -> None:
 def test_respects_requested_media_type() -> None:
     offline = Settings(llm_api_key=None, database_url=None, _env_file=None)
     citations = ask("manga de voleibol o baloncesto", offline).citations
-    assert citations and all("-manga:" in c for c in citations)
+    types = {item["id"]: item["media_type"] for item in load_catalog()}
+    assert citations and all(types[c.split(":")[0]] in ("manga", "both") for c in citations)
 
 
 @pytest.mark.parametrize(

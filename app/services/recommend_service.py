@@ -1,12 +1,18 @@
 """Recomienda obras parecidas a las que ya te gustan, según sus géneros."""
 
+import json
 import re
 from collections import Counter
+from pathlib import Path
 from typing import Any
 
 from app.ingestion.chunker import GENRES_ES
 from app.schemas import MediaRecommendation, RecommendRequest, RecommendResponse
 from app.tools.catalog_tool import load_catalog
+
+# Rasgos puestos a mano: lo que los géneros no cuentan (tono, qué engancha)
+TAGS_PATH = Path(__file__).resolve().parents[2] / "data" / "tags.json"
+TAG_WEIGHT = 0.5
 
 
 def normalize(title: str) -> str:
@@ -23,6 +29,7 @@ def recommend(
     request: RecommendRequest, catalog: list[dict[str, Any]] | None = None
 ) -> RecommendResponse:
     catalog = load_catalog() if catalog is None else catalog
+    tags = {k: set(v) for k, v in json.loads(TAGS_PATH.read_text(encoding="utf-8")).items()}
     by_title = {
         normalize(item[key]): item
         for item in catalog
@@ -43,21 +50,29 @@ def recommend(
         wrong_medium = request.media_type != "both" and media not in (request.media_type, "both")
         if item["id"] in liked_ids or wrong_medium:
             continue
-        score, shared, closest = 0.0, set(), []
+        score, closest = 0.0, []
         for favorite in liked:
             common = _genres(item) & _genres(favorite)
-            if common:
-                points = sum(1 / frequency[g] for g in common)
+            traits = tags.get(item["id"], set()) & tags.get(favorite["id"], set())
+            if common or traits:
+                points = sum(1 / frequency[g] for g in common) + TAG_WEIGHT * len(traits)
                 score += points
-                shared |= common
-                closest.append((points, favorite["title_es"]))
+                closest.append((points, favorite["title_es"], common, traits))
+        # Algo oscuro baja puestos si ninguna de tus favoritas lo es
+        if "oscuro" in tags.get(item["id"], set()) and not any(
+            "oscuro" in tags.get(favorite["id"], set()) for favorite in liked
+        ):
+            score *= 0.5
         if score:
-            scored.append((score, item, shared, max(closest)[1]))
+            # El motivo habla solo de la favorita que más se le parece
+            best = max(closest, key=lambda entry: entry[0])
+            scored.append((score, item, best))
 
     scored.sort(key=lambda entry: (-entry[0], entry[1]["title_es"]))
     recommendations = []
-    for _, item, shared, favorite in scored[: request.max_recommendations]:
-        themes = [GENRES_ES.get(g, g) for g in sorted(shared, key=lambda g: (frequency[g], g))]
+    for _, item, (_, favorite, shared, traits) in scored[: request.max_recommendations]:
+        genres = sorted(shared, key=lambda g: (frequency[g], g))
+        themes = sorted(traits) + [GENRES_ES.get(g, g) for g in genres]
         media = item.get("media_type", "both")
         if media == "both":
             media = "anime" if request.media_type == "both" else request.media_type
@@ -65,7 +80,7 @@ def recommend(
             MediaRecommendation(
                 title=item["title_es"],
                 media_type=media,
-                reason=f"Se parece a {favorite}: comparte {', '.join(themes[:3])}.",
+                reason=f"Se parece a {favorite}: coincide en {', '.join(themes[:3])}.",
                 matched_themes=themes[:5],
             )
         )

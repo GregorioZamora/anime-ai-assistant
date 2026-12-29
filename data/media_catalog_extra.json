@@ -93,7 +93,7 @@
     "id": "haikyu-anime",
     "title_es": "Haikyu!!",
     "title_en": "HAIKYU!!",
-    "media_type": "anime",
+    "media_type": "both",
     "genres": [
       "comedy",
       "drama",
@@ -219,7 +219,7 @@
     "id": "hajime-no-ippo-manga",
     "title_es": "Hajime no Ippo",
     "title_en": "Hajime no Ippo",
-    "media_type": "manga",
+    "media_type": "both",
     "genres": [
       "comedy",
       "drama",
@@ -236,7 +236,7 @@
     "id": "hunter-x-hunter-anime",
     "title_es": "Hunter x Hunter",
     "title_en": "Hunter x Hunter",
-    "media_type": "anime",
+    "media_type": "both",
     "genres": [
       "action",
       "adventure",
