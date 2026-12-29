@@ -48,3 +48,14 @@ class AskResponse(BaseModel):
     reply: str
     citations: list[str] = Field(default_factory=list)
     mode: Literal["mock", "llm"]
+
+
+class RecommendRequest(BaseModel):
+    liked_titles: list[str] = Field(min_length=1, max_length=10)
+    media_type: MediaType = "both"
+    max_recommendations: int = Field(default=3, ge=1, le=5)
+
+
+class RecommendResponse(BaseModel):
+    recommendations: list[MediaRecommendation]
+    unknown_titles: list[str] = Field(default_factory=list)

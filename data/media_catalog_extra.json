@@ -214,5 +214,39 @@
       "setting": "El instituto Shohoku y los campeonatos escolares de baloncesto en Japón.",
       "themes": "La superación, el trabajo en equipo y descubrir una pasión."
     }
+  },
+  {
+    "id": "hajime-no-ippo-manga",
+    "title_es": "Hajime no Ippo",
+    "title_en": "Hajime no Ippo",
+    "media_type": "manga",
+    "genres": [
+      "comedy",
+      "drama",
+      "sports"
+    ],
+    "vibe": [],
+    "synopsis_es": "Ippo, un chico tímido que ayuda en el negocio familiar y sufre acoso, descubre el boxeo y entra en un gimnasio para saber qué significa ser fuerte.",
+    "lore_notes": {
+      "setting": "El gimnasio Kamogawa y los combates del boxeo profesional japonés.",
+      "themes": "La superación, el esfuerzo constante, la amistad y el respeto al rival."
+    }
+  },
+  {
+    "id": "hunter-x-hunter-anime",
+    "title_es": "Hunter x Hunter",
+    "title_en": "Hunter x Hunter",
+    "media_type": "anime",
+    "genres": [
+      "action",
+      "adventure",
+      "fantasy"
+    ],
+    "vibe": [],
+    "synopsis_es": "Gon, un niño de doce años, se presenta al examen de cazador para encontrar a su padre, y por el camino hace amigos como Killua.",
+    "lore_notes": {
+      "setting": "Un mundo de cazadores licenciados, criaturas extrañas y una energía llamada nen.",
+      "themes": "La amistad, la aventura, la ambición y la cara oscura de crecer."
+    }
   }
 ]

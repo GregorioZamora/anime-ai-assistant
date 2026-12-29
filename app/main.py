@@ -8,9 +8,17 @@ from app.repositories.audit_repository import (
     NoOpAuditRepository,
     PostgresAuditRepository,
 )
-from app.schemas import AskRequest, AskResponse, ChatRequest, ChatResponse
+from app.schemas import (
+    AskRequest,
+    AskResponse,
+    ChatRequest,
+    ChatResponse,
+    RecommendRequest,
+    RecommendResponse,
+)
 from app.services.answer_service import ask
 from app.services.chat_service import generate_chat_reply
+from app.services.recommend_service import recommend
 
 app = FastAPI(title="Anime & Manga AI Assistant")
 
@@ -65,3 +73,8 @@ def ask_endpoint(payload: AskRequest) -> AskResponse:
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
     return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
+@app.post("/recommend", response_model=RecommendResponse)
+def recommend_endpoint(payload: RecommendRequest) -> RecommendResponse:
+    return recommend(payload)
