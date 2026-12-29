@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 
 from app.config import settings
@@ -57,3 +60,8 @@ def ask_endpoint(payload: AskRequest) -> AskResponse:
             status_code=502,
             detail=f"Error del proveedor LLM: {exc}",
         ) from exc
+
+
+@app.get("/", include_in_schema=False)
+def home() -> FileResponse:
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
