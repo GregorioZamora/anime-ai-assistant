@@ -55,6 +55,19 @@ button:disabled { opacity:.6; cursor:wait; }
       <option value="anime">Anime</option>
       <option value="manga">Manga</option>
     </select>
+    <label for="disliked">No me gustaron (opcional)</label>
+    <input id="disliked" placeholder="Death Note">
+    <label for="vibe">Hoy me apetece</label>
+    <select id="vibe">
+      <option value="">Lo que sea</option>
+      <option value="emoción">Emoción</option>
+      <option value="superación">Superación</option>
+      <option value="construcción del mundo">Un mundo bien construido</option>
+      <option value="intriga">Intriga</option>
+      <option value="humor">Humor</option>
+      <option value="reflexivo">Algo reflexivo</option>
+      <option value="oscuro">Algo oscuro</option>
+    </select>
     <button id="recommend-button">Recomiéndame</button>
     <p id="status" role="status"></p>
     <ul id="recommendations"></ul>
@@ -104,7 +117,8 @@ $("form").addEventListener("submit", async (event) => {
 
 $("recommend-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const liked = $("liked").value.split(",").map((t) => t.trim()).filter(Boolean);
+  const list = (id) => $(id).value.split(",").map((t) => t.trim()).filter(Boolean);
+  const liked = list("liked");
   $("recommendations").replaceChildren();
   if (!liked.length || liked.length > 10) {
     $("status").textContent = "Escribe entre 1 y 10 obras, separadas por comas.";
@@ -116,7 +130,12 @@ $("recommend-form").addEventListener("submit", async (event) => {
     const response = await fetch("/recommend", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ liked_titles: liked, media_type: $("medium").value }),
+      body: JSON.stringify({
+        liked_titles: liked,
+        disliked_titles: list("disliked"),
+        desired_vibe: $("vibe").value ? [$("vibe").value] : [],
+        media_type: $("medium").value,
+      }),
     });
     if (!response.ok) throw new Error(response.status);
     const data = await response.json();
@@ -129,7 +148,7 @@ $("recommend-form").addEventListener("submit", async (event) => {
     }
     const notes = [];
     if (data.unknown_titles.length) notes.push(`Aún no conozco: ${data.unknown_titles.join(", ")}.`);
-    if (!data.recommendations.length) notes.push("No tengo recomendaciones con esas obras.");
+    if (!data.recommendations.length) notes.push("No tengo ninguna recomendación que cumpla todo eso.");
     $("status").textContent = notes.join(" ");
   } catch {
     $("status").textContent = "No se pudo obtener la recomendación. Comprueba que el servidor está encendido.";

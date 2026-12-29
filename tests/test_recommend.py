@@ -30,3 +30,16 @@ def test_every_work_has_tags() -> None:
 def test_taste_beats_genres_and_dark_works_drop() -> None:
     titles = [r.title for r in recommend(RecommendRequest(liked_titles=FAVORITES)).recommendations]
     assert "Berserk" not in titles
+
+
+def test_desired_vibe_filters_results() -> None:
+    result = recommend(RecommendRequest(liked_titles=FAVORITES, desired_vibe=["oscuro"]))
+    tags = json.loads(TAGS_PATH.read_text(encoding="utf-8"))
+    ids = {item["title_es"]: item["id"] for item in load_catalog()}
+    assert result.recommendations
+    assert all("oscuro" in tags[ids[r.title]] for r in result.recommendations)
+
+
+def test_disliked_work_is_never_recommended() -> None:
+    request = RecommendRequest(liked_titles=FAVORITES, disliked_titles=["Slam Dunk"])
+    assert "Slam Dunk" not in [r.title for r in recommend(request).recommendations]

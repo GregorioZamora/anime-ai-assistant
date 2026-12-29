@@ -13,6 +13,7 @@ from app.tools.catalog_tool import load_catalog
 # Rasgos puestos a mano: lo que los géneros no cuentan (tono, qué engancha)
 TAGS_PATH = Path(__file__).resolve().parents[2] / "data" / "tags.json"
 TAG_WEIGHT = 0.5
+DISLIKE_WEIGHT = 0.25
 
 
 def normalize(title: str) -> str:
@@ -43,12 +44,19 @@ def recommend(
 
     # Compartir un género poco común dice más que compartir uno muy repetido
     frequency = Counter(genre for item in catalog for genre in _genres(item))
-    liked_ids = {item["id"] for item in liked}
+    disliked = []
+    for title in request.disliked_titles:
+        item = by_title.get(normalize(title))
+        disliked.append(item) if item else unknown.append(title)
+    excluded = {item["id"] for item in liked + disliked}
+    wanted = {vibe.strip().lower() for vibe in request.desired_vibe if vibe.strip()}
     scored = []
     for item in catalog:
         media = item.get("media_type", "both")
         wrong_medium = request.media_type != "both" and media not in (request.media_type, "both")
-        if item["id"] in liked_ids or wrong_medium:
+        # Si pides un ambiente, solo valen las obras que lo tienen
+        missing_vibe = bool(wanted) and not wanted & tags.get(item["id"], set())
+        if item["id"] in excluded or wrong_medium or missing_vibe:
             continue
         score, closest = 0.0, []
         for favorite in liked:
@@ -59,11 +67,15 @@ def recommend(
                 score += points
                 closest.append((points, favorite["title_es"], common, traits))
         # Algo oscuro baja puestos si ninguna de tus favoritas lo es
-        if "oscuro" in tags.get(item["id"], set()) and not any(
+        if "oscuro" in tags.get(item["id"], set()) - wanted and not any(
             "oscuro" in tags.get(favorite["id"], set()) for favorite in liked
         ):
             score *= 0.5
-        if score:
+        for rejected in disliked:
+            score -= DISLIKE_WEIGHT * len(
+                tags.get(item["id"], set()) & tags.get(rejected["id"], set())
+            )
+        if score > 0:
             # El motivo habla solo de la favorita que más se le parece
             best = max(closest, key=lambda entry: entry[0])
             scored.append((score, item, best))
