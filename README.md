@@ -2,7 +2,7 @@
 
 An end-to-end AI engineering project that applies enterprise AI patterns—structured outputs, hybrid RAG, stateful agents, LLMOps, and access control—to the anime and manga domain.
 
-**Status:** Phases 1–3 completed. Next: Phase 4 (agents and human-in-the-loop).
+**Status:** Phases 1–4 completed. Next: Phase 5 (evaluation, guardrails and spoiler control).
 
 ## Features
 
@@ -17,6 +17,8 @@ An end-to-end AI engineering project that applies enterprise AI patterns—struc
 | `POST /ask` | Question answering with citations |
 | `POST /recommend` | Taste-based recommendations (no LLM needed) |
 | `POST /chat` | Phase 1 structured chat, with audit logging |
+| `/watchlist` | Watchlist: the model proposes, the user confirms (single user) |
+| `GET /external/search` | Read-only AniList lookup; nothing is stored |
 | `GET /health` | Health check |
 
 ## Project goals
@@ -43,7 +45,7 @@ Rather than building a basic LLM wrapper, this repository evolves iteratively to
 - **Phase 1 — Base HTTP, Schemas & Reliability (Completed):** `POST /chat` with `ChatRequest`/`ChatResponse` and `MediaMetadata` (`anime`/`manga`/`both`), uniform `[mock]` mode, SHA-256 `input_hash`, timeouts and exponential backoff retries (`llm_max_retries`, `llm_retry_backoff_seconds`), PostgreSQL audit logging (`PostgresAuditRepository` with `NoOpAuditRepository` fallback), explicit `504`/`502` HTTP error mapping, and offline `pytest` coverage.
 - **Phase 2 — Hybrid Search & Lore with Citations (Completed):** Ingestion of synopses and lore (stored in Spanish; questions in ES/EN), hybrid retrieval (lexical + semantic), grounded answers with citations, and abstention when evidence is insufficient.
 - **Phase 3 — Recommendation Engine by Medium & Taste (Completed):** `POST /recommend` with `liked_titles`, `disliked_titles`, `media_type` and `desired_vibe`; excludes known titles and the wrong medium, and explains each result.
-- **Phase 4 — Agents & Human-in-the-Loop Tools:** Read-only external catalog queries and watchlist/tracking change proposals requiring explicit user confirmation.
+- **Phase 4 — Agents & Human-in-the-Loop Tools:** Read-only external catalog queries and watchlist/tracking change proposals requiring explicit user confirmation. (Completed)
 - **Phase 5 — Evaluation, Guardrails & Spoiler Control:** Regression suite (ES/EN, medium accuracy, groundedness), latency/cost guardrails, and episode/chapter anti-spoiler filtering (plus `ARCHITECTURE.md` / `MODEL_CARD.md`).
 
 ## How it works
@@ -104,7 +106,7 @@ MIN_SIMILARITY=0.54
 ```
 
 Migrations run automatically only when the database volume is first created; apply
-later ones with `psql`. Run the ingestion again after editing the catalog or
+later ones with `psql` (for example `005_watchlist.sql`). Run the ingestion again after editing the catalog or
 changing the embedding model. The database password is for local development only.
 
 ## Adding a title

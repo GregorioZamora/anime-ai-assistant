@@ -1,9 +1,12 @@
+import http.client
+import logging
 from pathlib import Path
 
 from fastapi.responses import FileResponse
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 
 from app.api_watchlist import router as watchlist_router
+from app.tools.external_catalog import search_external
 from app.config import settings
 from app.repositories.audit_repository import (
     NoOpAuditRepository,
@@ -21,6 +24,7 @@ from app.services.answer_service import ask
 from app.services.chat_service import generate_chat_reply
 from app.services.recommend_service import recommend
 
+logger = logging.getLogger(__name__)
 app = FastAPI(title="Anime & Manga AI Assistant")
 app.include_router(watchlist_router)
 
@@ -80,3 +84,17 @@ def home() -> FileResponse:
 @app.post("/recommend", response_model=RecommendResponse)
 def recommend_endpoint(payload: RecommendRequest) -> RecommendResponse:
     return recommend(payload)
+
+
+@app.get("/external/search")
+def external_search(
+    title: str = Query(min_length=2, max_length=100),
+) -> dict[str, object]:
+    try:
+        results = search_external(title)
+    except (OSError, ValueError, http.client.HTTPException) as exc:
+        logger.warning("AniList no disponible: %s", exc)
+        raise HTTPException(
+            status_code=502, detail="AniList no está disponible ahora."
+        ) from exc
+    return {"source": "AniList", "results": results}

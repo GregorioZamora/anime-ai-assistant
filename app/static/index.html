@@ -17,7 +17,8 @@ main { max-width:40rem; margin:0 auto; padding:2rem 1rem; }
 .panel { background:var(--paper); border:3px solid var(--ink); padding:1.25rem; }
 h1 { font-weight:900; font-size:clamp(1.7rem,6vw,2.4rem); line-height:1.15; margin:0 0 1rem; }
 h2 { font-weight:900; font-size:1.4rem; margin:0 0 .75rem; }
-#recommend-form, #watchlist { margin-top:2.5rem; }
+#recommend-form, #watchlist, #external-form { margin-top:2.5rem; }
+a { color:var(--accent); }
 input, select { width:100%; font:inherit; color:inherit; background:var(--paper); border:2px solid var(--ink); padding:.6rem .75rem; margin-bottom:.75rem; }
 #recommendations { margin:1rem 0 0; padding-left:1.2rem; }
 #recommendations:empty { display:none; }
@@ -86,6 +87,14 @@ button:disabled { opacity:.6; cursor:wait; }
     </div>
     <ul id="saved"></ul>
   </section>
+  <form class="panel" id="external-form">
+    <h2>Buscar fuera de mi catálogo</h2>
+    <label for="external">Título</label>
+    <input id="external" minlength="2" maxlength="100" required placeholder="Naruto">
+    <button id="external-button">Buscar en AniList</button>
+    <p id="external-status" role="status"></p>
+    <ul id="external-results"></ul>
+  </form>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -224,6 +233,32 @@ for (const choice of ["confirm", "cancel"]) {
 
 call("/watchlist").then(showList).catch(() => {
   $("list-status").textContent = "No se pudo cargar la lista.";
+});
+
+$("external-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("external-button").disabled = true;
+  $("external-results").replaceChildren();
+  $("external-status").textContent = "Buscando…";
+  try {
+    const { results } = await call(`/external/search?title=${encodeURIComponent($("external").value)}`);
+    for (const work of results) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.textContent = work.title;
+      if (work.url.startsWith("https://anilist.co/")) link.href = work.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      const details = [work.media_type, work.year, work.genres.join(", ")].filter(Boolean);
+      item.append(link, ` (${details.join(" · ")})`);
+      $("external-results").append(item);
+    }
+    $("external-status").textContent = results.length ? "Datos de AniList." : "Sin resultados.";
+  } catch (error) {
+    $("external-status").textContent = error.message;
+  } finally {
+    $("external-button").disabled = false;
+  }
 });
 </script>
 </body>
