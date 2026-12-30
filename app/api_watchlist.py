@@ -11,6 +11,8 @@ from app.repositories.watchlist_repository import (
     PostgresWatchlist,
     WatchlistRepository,
 )
+from app.services.answer_service import Llm, openai_llm
+from app.services.intent_service import interpret
 from app.services.recommend_service import normalize
 from app.tools.catalog_tool import load_catalog
 
@@ -30,6 +32,14 @@ class ProposalRequest(BaseModel):
 class Proposal(BaseModel):
     proposal_id: str
     message: str
+
+
+class MessageRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+def get_llm() -> Llm | None:
+    return openai_llm(settings) if settings.llm_api_key else None
 
 
 class Watchlist(BaseModel):
@@ -83,3 +93,20 @@ def confirm(proposal_id: str, repo: WatchlistRepository = Depends(get_repository
 @router.post("/proposals/{proposal_id}/cancel", response_model=Watchlist)
 def cancel(proposal_id: str, repo: WatchlistRepository = Depends(get_repository)) -> Watchlist:
     return _resolve(proposal_id, False, repo)
+
+
+@router.post("/messages", response_model=Proposal)
+def message(
+    payload: MessageRequest,
+    repo: WatchlistRepository = Depends(get_repository),
+    llm: Llm | None = Depends(get_llm),
+) -> Proposal:
+    """El modelo puede proponer, nunca confirmar."""
+    action, title = interpret(payload.text, load_catalog(), llm)
+    if action is None:
+        raise HTTPException(
+            status_code=422, detail="No he entendido si quieres añadir o quitar algo."
+        )
+    if title is None:
+        raise HTTPException(status_code=404, detail="No reconozco ninguna obra en la orden.")
+    return propose(ProposalRequest(action=action, title=title), repo)

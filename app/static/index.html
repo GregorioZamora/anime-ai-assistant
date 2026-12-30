@@ -17,7 +17,7 @@ main { max-width:40rem; margin:0 auto; padding:2rem 1rem; }
 .panel { background:var(--paper); border:3px solid var(--ink); padding:1.25rem; }
 h1 { font-weight:900; font-size:clamp(1.7rem,6vw,2.4rem); line-height:1.15; margin:0 0 1rem; }
 h2 { font-weight:900; font-size:1.4rem; margin:0 0 .75rem; }
-#recommend-form { margin-top:2.5rem; }
+#recommend-form, #watchlist { margin-top:2.5rem; }
 input, select { width:100%; font:inherit; color:inherit; background:var(--paper); border:2px solid var(--ink); padding:.6rem .75rem; margin-bottom:.75rem; }
 #recommendations { margin:1rem 0 0; padding-left:1.2rem; }
 #recommendations:empty { display:none; }
@@ -72,6 +72,20 @@ button:disabled { opacity:.6; cursor:wait; }
     <p id="status" role="status"></p>
     <ul id="recommendations"></ul>
   </form>
+  <section class="panel" id="watchlist">
+    <h2>Mi lista</h2>
+    <form id="list-form">
+      <label for="order">Dime qué añado o quito</label>
+      <input id="order" maxlength="300" required placeholder="Apúntame Slam Dunk">
+      <button>Proponer</button>
+    </form>
+    <p id="list-status" role="status"></p>
+    <div id="confirm-box" hidden>
+      <button type="button" id="confirm">Confirmar</button>
+      <button type="button" id="cancel">Cancelar</button>
+    </div>
+    <ul id="saved"></ul>
+  </section>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -155,6 +169,61 @@ $("recommend-form").addEventListener("submit", async (event) => {
   } finally {
     $("recommend-button").disabled = false;
   }
+});
+
+let proposalId = null;
+
+function showList({ titles }) {
+  $("saved").replaceChildren(...titles.map((title) => {
+    const item = document.createElement("li");
+    item.textContent = title;
+    return item;
+  }));
+}
+
+async function call(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "No se pudo completar.");
+  return data;
+}
+
+$("list-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  proposalId = null;
+  $("confirm-box").hidden = true;
+  $("list-status").textContent = "Pensando…";
+  try {
+    const data = await call("/watchlist/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: $("order").value }),
+    });
+    proposalId = data.proposal_id;
+    $("list-status").textContent = data.message;
+    $("confirm-box").hidden = false;
+  } catch (error) {
+    $("list-status").textContent = error.message;
+  }
+});
+
+for (const choice of ["confirm", "cancel"]) {
+  $(choice).addEventListener("click", async () => {
+    if (!proposalId) return;
+    const url = `/watchlist/proposals/${proposalId}/${choice}`;
+    proposalId = null;
+    $("confirm-box").hidden = true;
+    try {
+      showList(await call(url, { method: "POST" }));
+      $("list-status").textContent = choice === "confirm" ? "Hecho." : "Cancelado.";
+    } catch (error) {
+      $("list-status").textContent = error.message;
+    }
+  });
+}
+
+call("/watchlist").then(showList).catch(() => {
+  $("list-status").textContent = "No se pudo cargar la lista.";
 });
 </script>
 </body>

@@ -2,9 +2,11 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api_watchlist import get_repository
+from app.api_watchlist import get_llm, get_repository
 from app.main import app
 from app.repositories.watchlist_repository import MemoryWatchlist, PostgresWatchlist
+from app.services.intent_service import action_by_rules, interpret
+from app.tools.catalog_tool import load_catalog
 
 URL = "postgresql://postgres:postgres@localhost:5432/anime_ai"
 
@@ -63,3 +65,30 @@ def test_postgres_repository() -> None:
         with psycopg.connect(URL) as conn:
             conn.execute("DELETE FROM watchlist WHERE media_id = %s", (media_id,))
             conn.execute("DELETE FROM watchlist_proposals WHERE media_id = %s", (media_id,))
+
+
+def test_message_only_proposes(client) -> None:
+    app.dependency_overrides[get_llm] = lambda: None
+    response = client.post("/watchlist/messages", json={"text": "Apúntame slam dunk"})
+    assert response.json()["message"] == "¿Añadir a tu lista «Slam Dunk»?"
+    assert client.get("/watchlist").json() == {"titles": []}
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [("añade Berserk", "add"), ("quita Berserk", "remove"), ("no quites Berserk", None),
+     ("¿de qué va Berserk?", None)],
+)
+def test_action_by_rules(text: str, expected: str | None) -> None:
+    assert action_by_rules(text) == expected
+
+
+def test_llm_cannot_choose_the_title_and_failures_use_rules() -> None:
+    catalog = load_catalog()
+    liar = lambda s, u: {"action": "add", "title": "Berserk"}
+    assert interpret("añade algo", catalog, liar) == ("add", None)
+
+    def broken(system: str, user: str) -> dict:
+        raise RuntimeError("caído")
+
+    assert interpret("añade Berserk", catalog, broken) == ("add", "Berserk")
