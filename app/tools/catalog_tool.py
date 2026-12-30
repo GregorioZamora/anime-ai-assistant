@@ -33,6 +33,12 @@ def load_catalog(path: Path = DEFAULT_CATALOG_PATH) -> list[dict[str, Any]]:
         # Las obras importadas cuentan cuando ya tienen resumen
         entries = json.loads(extra.read_text(encoding="utf-8"))
         raw += [e for e in entries if e.get("synopsis_es", "").strip()]
+
+    spoilers = path.with_name("spoilers.json")
+    if path == DEFAULT_CATALOG_PATH and spoilers.exists():
+        notes = json.loads(spoilers.read_text(encoding="utf-8"))
+        for item in raw:
+            item["progress_notes"] = notes.get(item["id"], [])
     return raw
 
 

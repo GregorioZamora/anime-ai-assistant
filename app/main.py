@@ -63,7 +63,7 @@ def chat_endpoint(payload: ChatRequest) -> ChatResponse:
 @app.post("/ask", response_model=AskResponse)
 def ask_endpoint(payload: AskRequest) -> AskResponse:
     try:
-        return ask(payload.question, settings)
+        return ask(payload.question, settings, payload.progress)
     except TimeoutError as exc:
         raise HTTPException(
             status_code=504,

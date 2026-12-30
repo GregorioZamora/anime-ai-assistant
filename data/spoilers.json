@@ -1,0 +1,16 @@
+{
+  "hunter-x-hunter-anime": [
+    {"episode": 36, "text": "En la Torre Celestial, Gon y Killua aprenden a usar el nen con un maestro llamado Wing."},
+    {"episode": 58, "text": "En York New, Kurapika se enfrenta a la Brigada Fantasma, responsable de la matanza de su clan."},
+    {"episode": 75, "text": "Gon y Killua entran en Greed Island, un videojuego relacionado con el padre de Gon."}
+  ],
+  "haikyu-anime": [
+    {"episode": 10, "text": "Hinata y Kageyama desarrollan un ataque rápido combinado."},
+    {"episode": 25, "text": "En el torneo Interhigh, Karasuno cae eliminado ante Aoba Johsai."},
+    {"episode": 60, "text": "Karasuno vence a Shiratorizawa y se clasifica para el torneo nacional."}
+  ],
+  "hajime-no-ippo-manga": [
+    {"episode": 30, "text": "Ippo gana el torneo de novatos del este de Japón."},
+    {"episode": 76, "text": "Ippo se convierte en campeón de Japón de peso pluma."}
+  ]
+}

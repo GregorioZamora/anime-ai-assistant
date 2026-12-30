@@ -34,4 +34,14 @@ def build_chunks(item: dict[str, Any]) -> list[dict[str, str]]:
     for topic, note in item.get("lore_notes", {}).items():
         sections.append((f"lore:{topic}", note))
 
-    return [make(section, text) for section, text in sections if text.strip()]
+    chunks = [make(section, text) for section, text in sections if text.strip()]
+    # Hechos posteriores a la premisa: solo para quien ya ha llegado ahí
+    for note in item.get("progress_notes", []):
+        chunk = make(f"ep{note['episode']}", note["text"])
+        chunks.append({**chunk, "episode": note["episode"]})
+    return chunks
+
+
+def visible(chunk: dict[str, Any], progress: dict[str, int] | None = None) -> bool:
+    """Sin saber por dónde vas, se oculta todo lo que no sea la premisa."""
+    return chunk.get("episode", 0) <= (progress or {}).get(chunk["media_id"], 0)

@@ -40,6 +40,14 @@ button:disabled { opacity:.6; cursor:wait; }
   <form class="panel" id="form">
     <h1><label for="question">¿Qué quieres saber de anime o manga?</label></h1>
     <textarea id="question" maxlength="2000" required placeholder="¿Cómo funciona la magia en Frieren?"></textarea>
+    <label for="seen">¿Por dónde vas? (opcional)</label>
+    <select id="seen">
+      <option value="">Sin indicar: sin spoilers</option>
+      <option>Hunter x Hunter</option>
+      <option>Haikyu!!</option>
+      <option>Hajime no Ippo</option>
+    </select>
+    <input id="episode" type="number" min="0" max="2000" placeholder="Último episodio visto" aria-label="Último episodio visto">
     <button>Preguntar</button>
   </form>
   <section class="panel" id="result" aria-live="polite" hidden>
@@ -119,7 +127,12 @@ $("form").addEventListener("submit", async (event) => {
     const response = await fetch("/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: $("question").value }),
+      body: JSON.stringify({
+        question: $("question").value,
+        progress: $("seen").value && $("episode").value
+          ? { [$("seen").value]: Number($("episode").value) }
+          : {},
+      }),
     });
     if (!response.ok) throw new Error(response.status);
     const data = await response.json();

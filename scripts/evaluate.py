@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from app.config import settings
-from app.ingestion.chunker import build_chunks
+from app.ingestion.chunker import build_chunks, visible
 from app.retrieval.embeddings import embed
 from app.retrieval.hybrid import SemanticSearch, hybrid_search
 from app.tools.catalog_tool import load_catalog
@@ -56,7 +56,7 @@ def evaluate(
 
 
 def main() -> None:
-    chunks = [c for item in load_catalog() for c in build_chunks(item)]
+    chunks = [c for item in load_catalog() for c in build_chunks(item) if visible(c)]
     semantic = None
     if "--semantic" in sys.argv:
         if not settings.llm_api_key or not settings.database_url:
@@ -68,7 +68,8 @@ def main() -> None:
         def semantic(query: str, limit: int) -> list[tuple[str, float]]:
             # Sin capturar errores: un fallo no debe pasar por un mal resultado
             with psycopg.connect(settings.database_url, connect_timeout=3) as conn:
-                return semantic_search(embed(query, settings), conn, limit)
+                # Margen para los fragmentos ocultos, que se descartan después
+                return semantic_search(embed(query, settings), conn, limit + 20)
 
     path = QUESTIONS.with_name("questions_en.json") if "--en" in sys.argv else QUESTIONS
     r = evaluate(json.loads(path.read_text(encoding="utf-8")), chunks, semantic)

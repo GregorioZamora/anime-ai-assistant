@@ -114,6 +114,12 @@ changing the embedding model. The database password is for local development onl
 Add it to `data/media_catalog_extra.json` with your own summary, add its traits to
 `data/tags.json`, and run the ingestion again.
 
+## Spoiler control
+
+`data/spoilers.json` holds facts beyond each premise, tagged with an anime episode.
+They are hidden unless `/ask` receives `progress`, e.g. `{"Haikyu!!": 25}`, and are
+filtered before retrieval. The LLM's own training knowledge is not controlled.
+
 ## Testing and evaluation
 
 ```bash

@@ -42,6 +42,8 @@ class ChatResponse(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
+    # Obra -> último episodio visto, p. ej. {"Hunter x Hunter": 40}
+    progress: dict[str, int] = Field(default_factory=dict)
 
 
 class AskResponse(BaseModel):

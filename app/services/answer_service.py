@@ -11,12 +11,13 @@ from typing import Any
 import psycopg
 
 from app.config import Settings
-from app.ingestion.chunker import build_chunks
+from app.ingestion.chunker import build_chunks, visible
 from app.retrieval.embeddings import embed
 from app.retrieval.hybrid import SemanticSearch, hybrid_search
 from app.retrieval.semantic import semantic_search
 from app.schemas import AskResponse
 from app.services.chat_service import _post_openai_json
+from app.services.recommend_service import normalize
 from app.tools.catalog_tool import load_catalog
 
 logger = logging.getLogger(__name__)
@@ -148,15 +149,21 @@ def requested_type(question: str) -> str | None:
     return found.pop() if len(found) == 1 else None
 
 
-def ask(question: str, settings: Settings) -> AskResponse:
+def ask(
+    question: str, settings: Settings, progress: dict[str, int] | None = None
+) -> AskResponse:
     wanted = requested_type(question)
     catalog = load_catalog()
     total = sum(len(build_chunks(item)) for item in catalog)
+    seen = {normalize(title): episode for title, episode in (progress or {}).items()}
+    watched = {item["id"]: seen.get(normalize(item["title_es"]), 0) for item in catalog}
+    # Se filtra ANTES de buscar: el modelo no llega a ver lo que no toca
     chunks = [
         chunk
         for item in catalog
         if wanted is None or item["media_type"] in (wanted, "both")
         for chunk in build_chunks(item)
+        if visible(chunk, watched)
     ]
     has_key = bool(settings.llm_api_key)
     semantic = None
