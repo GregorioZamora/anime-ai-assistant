@@ -1,0 +1,11 @@
+[
+  {"question": "¿Cómo funciona la magia en Frieren?", "abstain": false, "expected": ["frieren-sousou:lore:magic_system"], "language": "es", "media_type": null},
+  {"question": "¿De qué trata Death Note?", "abstain": false, "expected": ["death-note-anime:synopsis", "death-note-anime:lore:themes"], "language": "es", "media_type": null},
+  {"question": "Recomiéndame un manga de deporte", "abstain": false, "expected": [], "language": "es", "media_type": "manga"},
+  {"question": "¿Qué anime trata de viajes en el tiempo?", "abstain": false, "expected": ["steins-gate-anime:synopsis", "steins-gate-anime:lore:themes"], "language": "es", "media_type": "anime"},
+  {"question": "How does magic work in Frieren?", "abstain": false, "expected": ["frieren-sousou:lore:magic_system"], "language": "en", "media_type": null},
+  {"question": "Which story is about pirates looking for treasure?", "abstain": false, "expected": ["one-piece-manga:synopsis"], "language": "en", "media_type": null},
+  {"question": "¿Quién es el protagonista de Naruto?", "abstain": true, "expected": [], "language": "es", "media_type": null},
+  {"question": "receta de tortilla de patatas", "abstain": true, "expected": [], "language": "es", "media_type": null},
+  {"question": "What is the capital of France?", "abstain": true, "expected": [], "language": "en", "media_type": null}
+]
