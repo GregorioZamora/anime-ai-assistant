@@ -1,13 +1,15 @@
 import http.client
 import logging
 from pathlib import Path
+from time import perf_counter
 
 from fastapi.responses import FileResponse
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 
 from app.api_watchlist import router as watchlist_router
 from app.tools.external_catalog import search_external
 from app.config import settings
+from app.limits import rate_limit
 from app.repositories.audit_repository import (
     NoOpAuditRepository,
     PostgresAuditRepository,
@@ -40,7 +42,7 @@ def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post("/chat", response_model=ChatResponse)
+@app.post("/chat", response_model=ChatResponse, dependencies=[Depends(rate_limit)])
 def chat_endpoint(payload: ChatRequest) -> ChatResponse:
     try:
         return generate_chat_reply(
@@ -54,25 +56,32 @@ def chat_endpoint(payload: ChatRequest) -> ChatResponse:
             detail="El proveedor LLM ha superado el tiempo de espera.",
         ) from exc
     except (RuntimeError, ValueError) as exc:
+        # El detalle va al log, no al usuario
+        logger.warning("Fallo del proveedor LLM: %s", exc)
         raise HTTPException(
             status_code=502,
-            detail=f"Error del proveedor LLM: {exc}",
+            detail="El proveedor LLM no ha podido responder.",
         ) from exc
 
 
-@app.post("/ask", response_model=AskResponse)
+@app.post("/ask", response_model=AskResponse, dependencies=[Depends(rate_limit)])
 def ask_endpoint(payload: AskRequest) -> AskResponse:
     try:
-        return ask(payload.question, settings, payload.progress)
+        start = perf_counter()
+        response = ask(payload.question, settings, payload.progress)
+        logger.warning("/ask %s en %.1f s", response.mode, perf_counter() - start)
+        return response
     except TimeoutError as exc:
         raise HTTPException(
             status_code=504,
             detail="El proveedor LLM ha superado el tiempo de espera.",
         ) from exc
     except (RuntimeError, ValueError) as exc:
+        # El detalle va al log, no al usuario
+        logger.warning("Fallo del proveedor LLM: %s", exc)
         raise HTTPException(
             status_code=502,
-            detail=f"Error del proveedor LLM: {exc}",
+            detail="El proveedor LLM no ha podido responder.",
         ) from exc
 
 
@@ -86,7 +95,7 @@ def recommend_endpoint(payload: RecommendRequest) -> RecommendResponse:
     return recommend(payload)
 
 
-@app.get("/external/search")
+@app.get("/external/search", dependencies=[Depends(rate_limit)])
 def external_search(
     title: str = Query(min_length=2, max_length=100),
 ) -> dict[str, object]:

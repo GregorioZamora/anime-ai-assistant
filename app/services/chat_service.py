@@ -123,6 +123,7 @@ def _default_openai_caller(
     body = {
         "model": app_settings.llm_model,
         "temperature": 0.3,
+        "max_tokens": app_settings.llm_max_tokens,
         "response_format": {"type": "json_object"},
         "messages": [
             {

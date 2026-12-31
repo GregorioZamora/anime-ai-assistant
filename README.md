@@ -2,7 +2,7 @@
 
 An end-to-end AI engineering project that applies enterprise AI patterns—structured outputs, hybrid RAG, stateful agents, LLMOps, and access control—to the anime and manga domain.
 
-**Status:** Phases 1–4 completed. Next: Phase 5 (evaluation, guardrails and spoiler control).
+**Status:** Phases 1–5 completed as a local, single-user project. See `ARCHITECTURE.md` and `MODEL_CARD.md`.
 
 ## Features
 
@@ -137,5 +137,5 @@ retrieval, not the quality of the generated answers.
 
 - Catalog text is in Spanish; English is detected with a simple word heuristic.
 - `/ask` and `/recommend` have no audit logging.
-- No authentication or rate limiting, and provider errors are exposed in responses:
+- No authentication; the rate limit is per process and the watchlist is shared:
   not ready for public deployment.

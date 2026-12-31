@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.limits import rate_limit
 from app.repositories.watchlist_repository import (
     MemoryWatchlist,
     PostgresWatchlist,
@@ -95,7 +96,7 @@ def cancel(proposal_id: str, repo: WatchlistRepository = Depends(get_repository)
     return _resolve(proposal_id, False, repo)
 
 
-@router.post("/messages", response_model=Proposal)
+@router.post("/messages", response_model=Proposal, dependencies=[Depends(rate_limit)])
 def message(
     payload: MessageRequest,
     repo: WatchlistRepository = Depends(get_repository),

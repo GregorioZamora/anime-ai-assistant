@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     # Depende del modelo de embeddings: se calcula con scripts.calibrate
     min_similarity: float = 0.3
+    # Límites de coste y abuso
+    llm_max_tokens: int = 500
+    rate_limit_per_minute: int = 20
     llm_timeout_seconds: float = 15.0
     database_url: str | None = None
     llm_max_retries: int = 2

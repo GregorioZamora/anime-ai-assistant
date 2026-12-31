@@ -107,6 +107,7 @@ def openai_llm(settings: Settings) -> Llm:
                 {
                     "model": settings.llm_model,
                     "temperature": 0,
+                    "max_tokens": settings.llm_max_tokens,
                     "response_format": {"type": "json_object"},
                     "messages": [
                         {"role": "system", "content": system},
